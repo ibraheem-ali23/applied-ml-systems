@@ -1,0 +1,45 @@
+{
+  "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/adult",
+  "notes": [
+    "'?' is treated as missing (NaN); imputation happens later inside the modelling pipeline.",
+    "Official train/test split preserved: adult.data -> train, adult.test -> test.",
+    "adult.test opening comment line removed and trailing '.' stripped from income labels.",
+    "Duplicate rows are kept to respect the official files; fnlwgt/education are dropped only at the modelling stage."
+  ],
+  "train": {
+    "rows": 32561,
+    "columns": 16,
+    "comment_lines_removed": 0,
+    "labels_with_trailing_period_before_cleaning": 0,
+    "labels_with_trailing_period_after_cleaning": 0,
+    "label_counts": {
+      "<=50K": 24720,
+      ">50K": 7841
+    },
+    "positive_rate": 0.2408,
+    "missing_by_column": {
+      "workclass": 1836,
+      "occupation": 1843,
+      "native_country": 583
+    },
+    "rows_with_any_missing": 2399
+  },
+  "test": {
+    "rows": 16281,
+    "columns": 16,
+    "comment_lines_removed": 1,
+    "labels_with_trailing_period_before_cleaning": 16281,
+    "labels_with_trailing_period_after_cleaning": 0,
+    "label_counts": {
+      "<=50K": 12435,
+      ">50K": 3846
+    },
+    "positive_rate": 0.2362,
+    "missing_by_column": {
+      "workclass": 963,
+      "occupation": 966,
+      "native_country": 274
+    },
+    "rows_with_any_missing": 1221
+  }
+}
