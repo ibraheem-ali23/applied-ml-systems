@@ -1,0 +1,17 @@
+# Environments
+venv/
+.venv/
+__pycache__/
+*.pyc
+**/data/raw/*
+**/data/processed/*
+!**/data/**/.gitkeep
+*.csv
+*.zip
+*.data
+*.test
+*.names
+*.pkl
+*.joblib
+.vscode/
+.idea/
