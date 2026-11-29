@@ -1,0 +1,5 @@
+model,attribute,recall_gap,fpr_gap,fnr_gap,selection_rate_gap,equalized_odds_difference,demographic_parity_difference,smallest_group_n
+logreg_with_protected,sex,0.0882,0.0793,0.0882,0.1781,0.0882,0.1781,5421
+logreg_with_protected,race,0.3834,0.075,0.3834,0.1998,0.3835,0.1997,135
+logreg_without_protected,sex,0.072,0.0748,0.072,0.1722,0.0749,0.1722,5421
+logreg_without_protected,race,0.2066,0.0711,0.2066,0.162,0.2066,0.162,135

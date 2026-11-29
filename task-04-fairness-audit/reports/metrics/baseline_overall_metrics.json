@@ -1,0 +1,40 @@
+{
+  "logreg_with_protected": {
+    "model": "logreg_with_protected",
+    "threshold": 0.5,
+    "n": 16281,
+    "accuracy": 0.8519,
+    "precision": 0.7256,
+    "recall": 0.6001,
+    "f1": 0.6569,
+    "fpr": 0.0702,
+    "fnr": 0.3999,
+    "selection_rate": 0.1954,
+    "tn": 11562,
+    "fp": 873,
+    "fn": 1538,
+    "tp": 2308,
+    "roc_auc": 0.9047,
+    "family": "logreg",
+    "include_protected_attributes": true
+  },
+  "logreg_without_protected": {
+    "model": "logreg_without_protected",
+    "threshold": 0.5,
+    "n": 16281,
+    "accuracy": 0.8526,
+    "precision": 0.7291,
+    "recall": 0.5983,
+    "f1": 0.6572,
+    "fpr": 0.0688,
+    "fnr": 0.4017,
+    "selection_rate": 0.1938,
+    "tn": 11580,
+    "fp": 855,
+    "fn": 1545,
+    "tp": 2301,
+    "roc_auc": 0.9048,
+    "family": "logreg",
+    "include_protected_attributes": false
+  }
+}
