@@ -15,3 +15,5 @@ __pycache__/
 *.joblib
 .vscode/
 .idea/
+
+!**/reports/**/*.csv

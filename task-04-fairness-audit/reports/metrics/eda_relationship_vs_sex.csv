@@ -1,0 +1,7 @@
+relationship,Female,Male
+Husband,0.0,1.0
+Not-in-family,0.467,0.533
+Other-relative,0.438,0.562
+Own-child,0.443,0.557
+Unmarried,0.77,0.23
+Wife,0.999,0.001

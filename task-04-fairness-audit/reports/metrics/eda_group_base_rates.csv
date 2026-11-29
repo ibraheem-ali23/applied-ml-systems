@@ -1,0 +1,15 @@
+split,attribute,group,count,positives,positive_rate
+train,sex,Female,10771,1179,0.1095
+train,sex,Male,21790,6662,0.3057
+train,race,Amer-Indian-Eskimo,311,36,0.1158
+train,race,Asian-Pac-Islander,1039,276,0.2656
+train,race,Black,3124,387,0.1239
+train,race,Other,271,25,0.0923
+train,race,White,27816,7117,0.2559
+test,sex,Female,5421,590,0.1088
+test,sex,Male,10860,3256,0.2998
+test,race,Amer-Indian-Eskimo,159,19,0.1195
+test,race,Asian-Pac-Islander,480,133,0.2771
+test,race,Black,1561,179,0.1147
+test,race,Other,135,25,0.1852
+test,race,White,13946,3490,0.2503

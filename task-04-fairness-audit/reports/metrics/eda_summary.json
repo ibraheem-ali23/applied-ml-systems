@@ -1,0 +1,148 @@
+{
+  "train": {
+    "rows": 32561,
+    "positive_rate": 0.2408,
+    "rows_with_any_missing": 2399,
+    "missing_by_column": {
+      "workclass": 1836,
+      "occupation": 1843,
+      "native_country": 583
+    },
+    "numeric_summary": {
+      "age": {
+        "count": 32561.0,
+        "mean": 38.582,
+        "std": 13.64,
+        "min": 17.0,
+        "25%": 28.0,
+        "50%": 37.0,
+        "75%": 48.0,
+        "max": 90.0
+      },
+      "education_num": {
+        "count": 32561.0,
+        "mean": 10.081,
+        "std": 2.573,
+        "min": 1.0,
+        "25%": 9.0,
+        "50%": 10.0,
+        "75%": 12.0,
+        "max": 16.0
+      },
+      "capital_gain": {
+        "count": 32561.0,
+        "mean": 1077.649,
+        "std": 7385.292,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 99999.0
+      },
+      "capital_loss": {
+        "count": 32561.0,
+        "mean": 87.304,
+        "std": 402.96,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 4356.0
+      },
+      "hours_per_week": {
+        "count": 32561.0,
+        "mean": 40.437,
+        "std": 12.347,
+        "min": 1.0,
+        "25%": 40.0,
+        "50%": 40.0,
+        "75%": 45.0,
+        "max": 99.0
+      }
+    },
+    "sex_counts": {
+      "Male": 21790,
+      "Female": 10771
+    },
+    "race_counts": {
+      "White": 27816,
+      "Black": 3124,
+      "Asian-Pac-Islander": 1039,
+      "Amer-Indian-Eskimo": 311,
+      "Other": 271
+    }
+  },
+  "test": {
+    "rows": 16281,
+    "positive_rate": 0.2362,
+    "rows_with_any_missing": 1221,
+    "missing_by_column": {
+      "workclass": 963,
+      "occupation": 966,
+      "native_country": 274
+    },
+    "numeric_summary": {
+      "age": {
+        "count": 16281.0,
+        "mean": 38.767,
+        "std": 13.849,
+        "min": 17.0,
+        "25%": 28.0,
+        "50%": 37.0,
+        "75%": 48.0,
+        "max": 90.0
+      },
+      "education_num": {
+        "count": 16281.0,
+        "mean": 10.073,
+        "std": 2.568,
+        "min": 1.0,
+        "25%": 9.0,
+        "50%": 10.0,
+        "75%": 12.0,
+        "max": 16.0
+      },
+      "capital_gain": {
+        "count": 16281.0,
+        "mean": 1081.905,
+        "std": 7583.936,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 99999.0
+      },
+      "capital_loss": {
+        "count": 16281.0,
+        "mean": 87.899,
+        "std": 403.105,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 3770.0
+      },
+      "hours_per_week": {
+        "count": 16281.0,
+        "mean": 40.392,
+        "std": 12.479,
+        "min": 1.0,
+        "25%": 40.0,
+        "50%": 40.0,
+        "75%": 45.0,
+        "max": 99.0
+      }
+    },
+    "sex_counts": {
+      "Male": 10860,
+      "Female": 5421
+    },
+    "race_counts": {
+      "White": 13946,
+      "Black": 1561,
+      "Asian-Pac-Islander": 480,
+      "Amer-Indian-Eskimo": 159,
+      "Other": 135
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "design_decisions": [
+    "Official adult.test is the final test set; never used for fitting or tuning.",
+    "Validation set (20%) is carved from the official training file only, stratified on target x sex.",
+    "Preprocessing is fitted on the training portion only; missing categoricals become 'Missing'.",
+    "Dropped columns: ['fnlwgt', 'education'] (sampling weight / duplicate of education_num).",
+    "Protected attributes for auditing: ['sex', 'race']."
+  ],
+  "with_protected_attributes": {
+    "include_protected_attributes": true,
+    "numeric_features": [
+      "age",
+      "education_num",
+      "capital_gain",
+      "capital_loss",
+      "hours_per_week"
+    ],
+    "categorical_features": [
+      "workclass",
+      "marital_status",
+      "occupation",
+      "relationship",
+      "race",
+      "sex",
+      "native_country"
+    ],
+    "rows": {
+      "train": 26048,
+      "validation": 6513,
+      "test": 16281
+    },
+    "positive_rate": {
+      "train": 0.2408,
+      "validation": 0.2407,
+      "test": 0.2362
+    },
+    "n_encoded_features": 91,
+    "encoded_test_shape": [
+      16281,
+      91
+    ]
+  },
+  "without_protected_attributes": {
+    "include_protected_attributes": false,
+    "numeric_features": [
+      "age",
+      "education_num",
+      "capital_gain",
+      "capital_loss",
+      "hours_per_week"
+    ],
+    "categorical_features": [
+      "workclass",
+      "marital_status",
+      "occupation",
+      "relationship",
+      "native_country"
+    ],
+    "rows": {
+      "train": 26048,
+      "validation": 6513,
+      "test": 16281
+    },
+    "positive_rate": {
+      "train": 0.2408,
+      "validation": 0.2407,
+      "test": 0.2362
+    },
+    "n_encoded_features": 84,
+    "encoded_test_shape": [
+      16281,
+      84
+    ]
+  }
+}
