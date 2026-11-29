@@ -1,0 +1,5 @@
+model,attribute,recall_gap,fpr_gap,fnr_gap,selection_rate_gap,equalized_odds_difference,demographic_parity_difference,smallest_group_n
+gbm_with_protected,sex,0.0746,0.0584,0.0746,0.17,0.0747,0.1699,5421
+gbm_with_protected,race,0.203,0.0654,0.203,0.1678,0.203,0.1678,135
+gbm_without_protected,sex,0.0618,0.0574,0.0618,0.1671,0.0617,0.1671,5421
+gbm_without_protected,race,0.1642,0.0683,0.1642,0.1643,0.1642,0.1643,135

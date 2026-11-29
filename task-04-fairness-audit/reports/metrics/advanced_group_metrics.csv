@@ -1,0 +1,15 @@
+model,attribute,group,count,recall,fpr,fnr,selection_rate
+gbm_with_protected,sex,Female,5421,0.578,0.0195,0.422,0.0802
+gbm_with_protected,sex,Male,10860,0.6526,0.0779,0.3474,0.2502
+gbm_with_protected,race,Amer-Indian-Eskimo,159,0.4737,0.0286,0.5263,0.0818
+gbm_with_protected,race,Asian-Pac-Islander,480,0.6767,0.0836,0.3233,0.2479
+gbm_with_protected,race,Black,1561,0.5475,0.0195,0.4525,0.0801
+gbm_with_protected,race,Other,135,0.56,0.0182,0.44,0.1185
+gbm_with_protected,race,White,13946,0.6461,0.0597,0.3539,0.2064
+gbm_without_protected,sex,Female,5421,0.5881,0.0205,0.4119,0.0823
+gbm_without_protected,sex,Male,10860,0.6499,0.0779,0.3501,0.2494
+gbm_without_protected,race,Amer-Indian-Eskimo,159,0.6316,0.0214,0.3684,0.0943
+gbm_without_protected,race,Asian-Pac-Islander,480,0.6842,0.0865,0.3158,0.2521
+gbm_without_protected,race,Black,1561,0.5866,0.0232,0.4134,0.0878
+gbm_without_protected,race,Other,135,0.52,0.0182,0.48,0.1111
+gbm_without_protected,race,White,13946,0.6424,0.0597,0.3576,0.2055

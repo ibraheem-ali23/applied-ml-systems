@@ -1,0 +1,40 @@
+{
+  "gbm_with_protected": {
+    "model": "gbm_with_protected",
+    "threshold": 0.5,
+    "n": 16281,
+    "accuracy": 0.8731,
+    "precision": 0.7824,
+    "recall": 0.6412,
+    "f1": 0.7048,
+    "fpr": 0.0552,
+    "fnr": 0.3588,
+    "selection_rate": 0.1936,
+    "tn": 11749,
+    "fp": 686,
+    "fn": 1380,
+    "tp": 2466,
+    "roc_auc": 0.9235,
+    "family": "gbm",
+    "include_protected_attributes": true
+  },
+  "gbm_without_protected": {
+    "model": "gbm_without_protected",
+    "threshold": 0.5,
+    "n": 16281,
+    "accuracy": 0.8726,
+    "precision": 0.7809,
+    "recall": 0.6404,
+    "f1": 0.7037,
+    "fpr": 0.0556,
+    "fnr": 0.3596,
+    "selection_rate": 0.1937,
+    "tn": 11744,
+    "fp": 691,
+    "fn": 1383,
+    "tp": 2463,
+    "roc_auc": 0.9234,
+    "family": "gbm",
+    "include_protected_attributes": false
+  }
+}

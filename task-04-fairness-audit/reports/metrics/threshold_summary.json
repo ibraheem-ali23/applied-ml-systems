@@ -1,0 +1,346 @@
+{
+  "logreg_with_protected": {
+    "validation_best_f1": 0.6908,
+    "default": {
+      "threshold": 0.5,
+      "overall": {
+        "accuracy": 0.8519,
+        "precision": 0.7256,
+        "recall": 0.6001,
+        "f1": 0.6569,
+        "fpr": 0.0702,
+        "fnr": 0.3999,
+        "selection_rate": 0.1954
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.0882,
+          "fpr_gap": 0.0793,
+          "fnr_gap": 0.0882,
+          "selection_rate_gap": 0.1781,
+          "equalized_odds_difference": 0.0882
+        },
+        "race": {
+          "recall_gap": 0.3834,
+          "fpr_gap": 0.075,
+          "fnr_gap": 0.3834,
+          "selection_rate_gap": 0.1998,
+          "equalized_odds_difference": 0.3835
+        }
+      }
+    },
+    "validation_f1_optimal": {
+      "threshold": 0.28,
+      "overall": {
+        "accuracy": 0.8214,
+        "precision": 0.5899,
+        "recall": 0.8014,
+        "f1": 0.6795,
+        "fpr": 0.1723,
+        "fnr": 0.1986,
+        "selection_rate": 0.3209
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.1517,
+          "fpr_gap": 0.1884,
+          "fnr_gap": 0.1517,
+          "selection_rate_gap": 0.2951,
+          "equalized_odds_difference": 0.1884
+        },
+        "race": {
+          "recall_gap": 0.1773,
+          "fpr_gap": 0.1601,
+          "fnr_gap": 0.1773,
+          "selection_rate_gap": 0.22,
+          "equalized_odds_difference": 0.1773
+        }
+      }
+    },
+    "tradeoff_selected_minus_default": {
+      "delta_overall": {
+        "accuracy": -0.0305,
+        "precision": -0.1357,
+        "recall": 0.2013,
+        "f1": 0.0226,
+        "fpr": 0.1021,
+        "fnr": -0.2013,
+        "selection_rate": 0.1255
+      },
+      "delta_gaps": {
+        "sex": {
+          "recall_gap": 0.0635,
+          "fpr_gap": 0.1091,
+          "fnr_gap": 0.0635,
+          "selection_rate_gap": 0.117,
+          "equalized_odds_difference": 0.1002
+        },
+        "race": {
+          "recall_gap": -0.2061,
+          "fpr_gap": 0.0851,
+          "fnr_gap": -0.2061,
+          "selection_rate_gap": 0.0202,
+          "equalized_odds_difference": -0.2062
+        }
+      }
+    }
+  },
+  "logreg_without_protected": {
+    "validation_best_f1": 0.6882,
+    "default": {
+      "threshold": 0.5,
+      "overall": {
+        "accuracy": 0.8526,
+        "precision": 0.7291,
+        "recall": 0.5983,
+        "f1": 0.6572,
+        "fpr": 0.0688,
+        "fnr": 0.4017,
+        "selection_rate": 0.1938
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.072,
+          "fpr_gap": 0.0748,
+          "fnr_gap": 0.072,
+          "selection_rate_gap": 0.1722,
+          "equalized_odds_difference": 0.0749
+        },
+        "race": {
+          "recall_gap": 0.2066,
+          "fpr_gap": 0.0711,
+          "fnr_gap": 0.2066,
+          "selection_rate_gap": 0.162,
+          "equalized_odds_difference": 0.2066
+        }
+      }
+    },
+    "validation_f1_optimal": {
+      "threshold": 0.32,
+      "overall": {
+        "accuracy": 0.834,
+        "precision": 0.6212,
+        "recall": 0.7621,
+        "f1": 0.6845,
+        "fpr": 0.1437,
+        "fnr": 0.2379,
+        "selection_rate": 0.2898
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.1114,
+          "fpr_gap": 0.1423,
+          "fnr_gap": 0.1114,
+          "selection_rate_gap": 0.2497,
+          "equalized_odds_difference": 0.1423
+        },
+        "race": {
+          "recall_gap": 0.0968,
+          "fpr_gap": 0.1274,
+          "fnr_gap": 0.0968,
+          "selection_rate_gap": 0.1643,
+          "equalized_odds_difference": 0.1275
+        }
+      }
+    },
+    "tradeoff_selected_minus_default": {
+      "delta_overall": {
+        "accuracy": -0.0186,
+        "precision": -0.1079,
+        "recall": 0.1638,
+        "f1": 0.0273,
+        "fpr": 0.0749,
+        "fnr": -0.1638,
+        "selection_rate": 0.096
+      },
+      "delta_gaps": {
+        "sex": {
+          "recall_gap": 0.0394,
+          "fpr_gap": 0.0675,
+          "fnr_gap": 0.0394,
+          "selection_rate_gap": 0.0775,
+          "equalized_odds_difference": 0.0674
+        },
+        "race": {
+          "recall_gap": -0.1098,
+          "fpr_gap": 0.0563,
+          "fnr_gap": -0.1098,
+          "selection_rate_gap": 0.0023,
+          "equalized_odds_difference": -0.0791
+        }
+      }
+    }
+  },
+  "gbm_with_protected": {
+    "validation_best_f1": 0.7272,
+    "default": {
+      "threshold": 0.5,
+      "overall": {
+        "accuracy": 0.8731,
+        "precision": 0.7824,
+        "recall": 0.6412,
+        "f1": 0.7048,
+        "fpr": 0.0552,
+        "fnr": 0.3588,
+        "selection_rate": 0.1936
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.0746,
+          "fpr_gap": 0.0584,
+          "fnr_gap": 0.0746,
+          "selection_rate_gap": 0.17,
+          "equalized_odds_difference": 0.0747
+        },
+        "race": {
+          "recall_gap": 0.203,
+          "fpr_gap": 0.0654,
+          "fnr_gap": 0.203,
+          "selection_rate_gap": 0.1678,
+          "equalized_odds_difference": 0.203
+        }
+      }
+    },
+    "validation_f1_optimal": {
+      "threshold": 0.36,
+      "overall": {
+        "accuracy": 0.8593,
+        "precision": 0.6853,
+        "recall": 0.7475,
+        "f1": 0.7151,
+        "fpr": 0.1062,
+        "fnr": 0.2525,
+        "selection_rate": 0.2577
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.0882,
+          "fpr_gap": 0.112,
+          "fnr_gap": 0.0882,
+          "selection_rate_gap": 0.2262,
+          "equalized_odds_difference": 0.112
+        },
+        "race": {
+          "recall_gap": 0.089,
+          "fpr_gap": 0.111,
+          "fnr_gap": 0.089,
+          "selection_rate_gap": 0.1964,
+          "equalized_odds_difference": 0.1111
+        }
+      }
+    },
+    "tradeoff_selected_minus_default": {
+      "delta_overall": {
+        "accuracy": -0.0138,
+        "precision": -0.0971,
+        "recall": 0.1063,
+        "f1": 0.0103,
+        "fpr": 0.051,
+        "fnr": -0.1063,
+        "selection_rate": 0.0641
+      },
+      "delta_gaps": {
+        "sex": {
+          "recall_gap": 0.0136,
+          "fpr_gap": 0.0536,
+          "fnr_gap": 0.0136,
+          "selection_rate_gap": 0.0562,
+          "equalized_odds_difference": 0.0373
+        },
+        "race": {
+          "recall_gap": -0.114,
+          "fpr_gap": 0.0456,
+          "fnr_gap": -0.114,
+          "selection_rate_gap": 0.0286,
+          "equalized_odds_difference": -0.0919
+        }
+      }
+    }
+  },
+  "gbm_without_protected": {
+    "validation_best_f1": 0.7274,
+    "default": {
+      "threshold": 0.5,
+      "overall": {
+        "accuracy": 0.8726,
+        "precision": 0.7809,
+        "recall": 0.6404,
+        "f1": 0.7037,
+        "fpr": 0.0556,
+        "fnr": 0.3596,
+        "selection_rate": 0.1937
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.0618,
+          "fpr_gap": 0.0574,
+          "fnr_gap": 0.0618,
+          "selection_rate_gap": 0.1671,
+          "equalized_odds_difference": 0.0617
+        },
+        "race": {
+          "recall_gap": 0.1642,
+          "fpr_gap": 0.0683,
+          "fnr_gap": 0.1642,
+          "selection_rate_gap": 0.1643,
+          "equalized_odds_difference": 0.1642
+        }
+      }
+    },
+    "validation_f1_optimal": {
+      "threshold": 0.36,
+      "overall": {
+        "accuracy": 0.8591,
+        "precision": 0.6859,
+        "recall": 0.7444,
+        "f1": 0.714,
+        "fpr": 0.1054,
+        "fnr": 0.2556,
+        "selection_rate": 0.2564
+      },
+      "gaps": {
+        "sex": {
+          "recall_gap": 0.0825,
+          "fpr_gap": 0.1044,
+          "fnr_gap": 0.0825,
+          "selection_rate_gap": 0.2187,
+          "equalized_odds_difference": 0.1044
+        },
+        "race": {
+          "recall_gap": 0.1661,
+          "fpr_gap": 0.1288,
+          "fnr_gap": 0.1661,
+          "selection_rate_gap": 0.1942,
+          "equalized_odds_difference": 0.1661
+        }
+      }
+    },
+    "tradeoff_selected_minus_default": {
+      "delta_overall": {
+        "accuracy": -0.0135,
+        "precision": -0.095,
+        "recall": 0.104,
+        "f1": 0.0103,
+        "fpr": 0.0498,
+        "fnr": -0.104,
+        "selection_rate": 0.0627
+      },
+      "delta_gaps": {
+        "sex": {
+          "recall_gap": 0.0207,
+          "fpr_gap": 0.047,
+          "fnr_gap": 0.0207,
+          "selection_rate_gap": 0.0516,
+          "equalized_odds_difference": 0.0427
+        },
+        "race": {
+          "recall_gap": 0.0019,
+          "fpr_gap": 0.0605,
+          "fnr_gap": 0.0019,
+          "selection_rate_gap": 0.0299,
+          "equalized_odds_difference": 0.0019
+        }
+      }
+    }
+  }
+}
