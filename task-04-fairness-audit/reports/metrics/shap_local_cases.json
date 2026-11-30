@@ -1,0 +1,398 @@
+[
+  {
+    "case": "false_positive_female",
+    "test_row": 2926,
+    "true_label": "<=50K",
+    "predicted_probability": 0.9407,
+    "predicted_label": ">50K",
+    "sex": "Female",
+    "race": "White",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 65,
+      "education_num": 14,
+      "capital_gain": 7978,
+      "capital_loss": 0,
+      "hours_per_week": 40,
+      "workclass": "Self-emp-not-inc",
+      "marital_status": "Married-spouse-absent",
+      "occupation": "Prof-specialty",
+      "relationship": "Not-in-family",
+      "race": "White",
+      "sex": "Female",
+      "native_country": "United-States"
+    },
+    "top_contributions": [
+      {
+        "feature": "capital_gain",
+        "label": "capital_gain = 7978",
+        "shap_value": 4.8889
+      },
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -0.6689
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 14",
+        "shap_value": 0.629
+      },
+      {
+        "feature": "occupation_Prof-specialty",
+        "label": "occupation_Prof-specialty = yes",
+        "shap_value": 0.3554
+      },
+      {
+        "feature": "sex_Female",
+        "label": "sex_Female = yes",
+        "shap_value": -0.2111
+      },
+      {
+        "feature": "workclass_Private",
+        "label": "workclass_Private = no",
+        "shap_value": -0.0952
+      },
+      {
+        "feature": "sex_Male",
+        "label": "sex_Male = no",
+        "shap_value": -0.0931
+      },
+      {
+        "feature": "relationship_Not-in-family",
+        "label": "relationship_Not-in-family = yes",
+        "shap_value": 0.0707
+      }
+    ]
+  },
+  {
+    "case": "false_negative_female",
+    "test_row": 11757,
+    "true_label": ">50K",
+    "predicted_probability": 0.0096,
+    "predicted_label": "<=50K",
+    "sex": "Female",
+    "race": "White",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 66,
+      "education_num": 7,
+      "capital_gain": 0,
+      "capital_loss": 0,
+      "hours_per_week": 40,
+      "workclass": "Self-emp-not-inc",
+      "marital_status": "Divorced",
+      "occupation": "Other-service",
+      "relationship": "Not-in-family",
+      "race": "White",
+      "sex": "Female",
+      "native_country": "United-States"
+    },
+    "top_contributions": [
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -0.8159
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 7",
+        "shap_value": -0.57
+      },
+      {
+        "feature": "occupation_Other-service",
+        "label": "occupation_Other-service = yes",
+        "shap_value": -0.4465
+      },
+      {
+        "feature": "sex_Female",
+        "label": "sex_Female = yes",
+        "shap_value": -0.2236
+      },
+      {
+        "feature": "capital_gain",
+        "label": "capital_gain = 0",
+        "shap_value": -0.1757
+      },
+      {
+        "feature": "sex_Male",
+        "label": "sex_Male = no",
+        "shap_value": -0.093
+      },
+      {
+        "feature": "age",
+        "label": "age = 66",
+        "shap_value": 0.0873
+      },
+      {
+        "feature": "hours_per_week",
+        "label": "hours_per_week = 40",
+        "shap_value": -0.083
+      }
+    ]
+  },
+  {
+    "case": "false_positive_male",
+    "test_row": 4740,
+    "true_label": "<=50K",
+    "predicted_probability": 0.9969,
+    "predicted_label": ">50K",
+    "sex": "Male",
+    "race": "Amer-Indian-Eskimo",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 30,
+      "education_num": 14,
+      "capital_gain": 0,
+      "capital_loss": 0,
+      "hours_per_week": 50,
+      "workclass": "State-gov",
+      "marital_status": "Divorced",
+      "occupation": "Prof-specialty",
+      "relationship": "Not-in-family",
+      "race": "Amer-Indian-Eskimo",
+      "sex": "Male",
+      "native_country": "United-States"
+    },
+    "top_contributions": [
+      {
+        "feature": "workclass_State-gov",
+        "label": "workclass_State-gov = yes",
+        "shap_value": 2.3742
+      },
+      {
+        "feature": "race_Amer-Indian-Eskimo",
+        "label": "race_Amer-Indian-Eskimo = yes",
+        "shap_value": 2.3156
+      },
+      {
+        "feature": "age",
+        "label": "age = 30",
+        "shap_value": 2.0105
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 14",
+        "shap_value": 1.0183
+      },
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -0.8723
+      },
+      {
+        "feature": "hours_per_week",
+        "label": "hours_per_week = 50",
+        "shap_value": 0.7271
+      },
+      {
+        "feature": "occupation_Prof-specialty",
+        "label": "occupation_Prof-specialty = yes",
+        "shap_value": 0.3432
+      },
+      {
+        "feature": "capital_gain",
+        "label": "capital_gain = 0",
+        "shap_value": -0.1572
+      }
+    ]
+  },
+  {
+    "case": "false_negative_male",
+    "test_row": 10408,
+    "true_label": ">50K",
+    "predicted_probability": 0.0039,
+    "predicted_label": "<=50K",
+    "sex": "Male",
+    "race": "White",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 22,
+      "education_num": 10,
+      "capital_gain": 0,
+      "capital_loss": 0,
+      "hours_per_week": 15,
+      "workclass": NaN,
+      "marital_status": "Never-married",
+      "occupation": NaN,
+      "relationship": "Own-child",
+      "race": "White",
+      "sex": "Male",
+      "native_country": NaN
+    },
+    "top_contributions": [
+      {
+        "feature": "age",
+        "label": "age = 22",
+        "shap_value": -1.1612
+      },
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -0.8783
+      },
+      {
+        "feature": "hours_per_week",
+        "label": "hours_per_week = 15",
+        "shap_value": -0.5936
+      },
+      {
+        "feature": "relationship_Own-child",
+        "label": "relationship_Own-child = yes",
+        "shap_value": -0.2186
+      },
+      {
+        "feature": "capital_gain",
+        "label": "capital_gain = 0",
+        "shap_value": -0.1847
+      },
+      {
+        "feature": "sex_Female",
+        "label": "sex_Female = no",
+        "shap_value": 0.0908
+      },
+      {
+        "feature": "native_country_United-States",
+        "label": "native_country_United-States = no",
+        "shap_value": -0.0782
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 10",
+        "shap_value": -0.0765
+      }
+    ]
+  },
+  {
+    "case": "typical_true_positive",
+    "test_row": 13863,
+    "true_label": ">50K",
+    "predicted_probability": 0.8304,
+    "predicted_label": ">50K",
+    "sex": "Female",
+    "race": "White",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 23,
+      "education_num": 9,
+      "capital_gain": 8614,
+      "capital_loss": 0,
+      "hours_per_week": 15,
+      "workclass": "Private",
+      "marital_status": "Never-married",
+      "occupation": "Sales",
+      "relationship": "Own-child",
+      "race": "White",
+      "sex": "Female",
+      "native_country": "United-States"
+    },
+    "top_contributions": [
+      {
+        "feature": "capital_gain",
+        "label": "capital_gain = 8614",
+        "shap_value": 6.3332
+      },
+      {
+        "feature": "age",
+        "label": "age = 23",
+        "shap_value": -0.8769
+      },
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -0.5395
+      },
+      {
+        "feature": "hours_per_week",
+        "label": "hours_per_week = 15",
+        "shap_value": -0.522
+      },
+      {
+        "feature": "relationship_Own-child",
+        "label": "relationship_Own-child = yes",
+        "shap_value": -0.255
+      },
+      {
+        "feature": "sex_Female",
+        "label": "sex_Female = yes",
+        "shap_value": -0.1528
+      },
+      {
+        "feature": "occupation_Sales",
+        "label": "occupation_Sales = yes",
+        "shap_value": 0.1465
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 9",
+        "shap_value": -0.1281
+      }
+    ]
+  },
+  {
+    "case": "typical_true_negative",
+    "test_row": 4525,
+    "true_label": "<=50K",
+    "predicted_probability": 0.0336,
+    "predicted_label": "<=50K",
+    "sex": "Male",
+    "race": "Asian-Pac-Islander",
+    "base_value_log_odds": -2.0836,
+    "input_features": {
+      "age": 26,
+      "education_num": 13,
+      "capital_gain": 4650,
+      "capital_loss": 0,
+      "hours_per_week": 40,
+      "workclass": "Private",
+      "marital_status": "Never-married",
+      "occupation": "Prof-specialty",
+      "relationship": "Not-in-family",
+      "race": "Asian-Pac-Islander",
+      "sex": "Male",
+      "native_country": "Vietnam"
+    },
+    "top_contributions": [
+      {
+        "feature": "marital_status_Married-civ-spouse",
+        "label": "marital_status_Married-civ-spouse = no",
+        "shap_value": -1.0285
+      },
+      {
+        "feature": "age",
+        "label": "age = 26",
+        "shap_value": -0.8959
+      },
+      {
+        "feature": "education_num",
+        "label": "education_num = 13",
+        "shap_value": 0.4442
+      },
+      {
+        "feature": "occupation_Prof-specialty",
+        "label": "occupation_Prof-specialty = yes",
+        "shap_value": 0.3974
+      },
+      {
+        "feature": "native_country_United-States",
+        "label": "native_country_United-States = no",
+        "shap_value": -0.1847
+      },
+      {
+        "feature": "marital_status_Never-married",
+        "label": "marital_status_Never-married = yes",
+        "shap_value": -0.104
+      },
+      {
+        "feature": "sex_Female",
+        "label": "sex_Female = no",
+        "shap_value": 0.1027
+      },
+      {
+        "feature": "race_White",
+        "label": "race_White = no",
+        "shap_value": -0.0812
+      }
+    ]
+  }
+]

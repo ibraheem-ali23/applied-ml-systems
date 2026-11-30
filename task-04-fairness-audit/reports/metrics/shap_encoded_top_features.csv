@@ -1,0 +1,16 @@
+encoded_feature,mean_abs_shap
+marital_status_Married-civ-spouse,0.97827
+age,0.57017
+education_num,0.40807
+capital_gain,0.37039
+hours_per_week,0.30684
+sex_Female,0.13983
+occupation_Exec-managerial,0.13759
+capital_loss,0.11833
+occupation_Prof-specialty,0.10963
+relationship_Own-child,0.07944
+relationship_Wife,0.0693
+occupation_Other-service,0.06789
+marital_status_Never-married,0.06721
+sex_Male,0.05934
+occupation_Sales,0.04658

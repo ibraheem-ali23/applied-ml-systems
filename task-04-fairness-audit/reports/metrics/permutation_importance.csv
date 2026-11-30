@@ -1,0 +1,13 @@
+feature,importance_mean,importance_std
+marital_status,0.08602,0.00136
+capital_gain,0.04843,0.0009
+education_num,0.02868,0.00118
+age,0.02716,0.00087
+occupation,0.01204,0.00051
+capital_loss,0.01122,0.00025
+hours_per_week,0.01076,0.00055
+relationship,0.0032,0.00014
+workclass,0.00244,0.00021
+sex,0.00237,0.00013
+native_country,0.0009,0.00017
+race,0.00034,0.0002

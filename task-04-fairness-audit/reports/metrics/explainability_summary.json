@@ -1,0 +1,240 @@
+{
+  "model": "gbm_with_protected",
+  "shap_sample_size": 2000,
+  "permutation_scoring": "roc_auc",
+  "permutation_repeats": 5,
+  "top_permutation_features": [
+    {
+      "feature": "marital_status",
+      "importance_mean": 0.08602
+    },
+    {
+      "feature": "capital_gain",
+      "importance_mean": 0.04843
+    },
+    {
+      "feature": "education_num",
+      "importance_mean": 0.02868
+    },
+    {
+      "feature": "age",
+      "importance_mean": 0.02716
+    },
+    {
+      "feature": "occupation",
+      "importance_mean": 0.01204
+    }
+  ],
+  "top_shap_features": [
+    {
+      "feature": "marital_status",
+      "mean_abs_shap": 1.01438,
+      "share": 0.28553
+    },
+    {
+      "feature": "age",
+      "mean_abs_shap": 0.57017,
+      "share": 0.16049
+    },
+    {
+      "feature": "education_num",
+      "mean_abs_shap": 0.40807,
+      "share": 0.11487
+    },
+    {
+      "feature": "capital_gain",
+      "mean_abs_shap": 0.37039,
+      "share": 0.10426
+    },
+    {
+      "feature": "hours_per_week",
+      "mean_abs_shap": 0.30684,
+      "share": 0.08637
+    }
+  ],
+  "protected_attribute_share_of_shap": {
+    "sex": 0.05607,
+    "race": 0.00718,
+    "total": 0.06325
+  },
+  "top_encoded_shap_features": [
+    {
+      "encoded_feature": "marital_status_Married-civ-spouse",
+      "mean_abs_shap": 0.97827
+    },
+    {
+      "encoded_feature": "age",
+      "mean_abs_shap": 0.57017
+    },
+    {
+      "encoded_feature": "education_num",
+      "mean_abs_shap": 0.40807
+    },
+    {
+      "encoded_feature": "capital_gain",
+      "mean_abs_shap": 0.37039
+    },
+    {
+      "encoded_feature": "hours_per_week",
+      "mean_abs_shap": 0.30684
+    },
+    {
+      "encoded_feature": "sex_Female",
+      "mean_abs_shap": 0.13983
+    },
+    {
+      "encoded_feature": "occupation_Exec-managerial",
+      "mean_abs_shap": 0.13759
+    },
+    {
+      "encoded_feature": "capital_loss",
+      "mean_abs_shap": 0.11833
+    }
+  ],
+  "local_cases": [
+    {
+      "case": "false_positive_female",
+      "predicted_probability": 0.9407,
+      "true_label": "<=50K",
+      "sex": "Female",
+      "race": "White",
+      "top_contributions": [
+        {
+          "feature": "capital_gain",
+          "label": "capital_gain = 7978",
+          "shap_value": 4.8889
+        },
+        {
+          "feature": "marital_status_Married-civ-spouse",
+          "label": "marital_status_Married-civ-spouse = no",
+          "shap_value": -0.6689
+        },
+        {
+          "feature": "education_num",
+          "label": "education_num = 14",
+          "shap_value": 0.629
+        }
+      ]
+    },
+    {
+      "case": "false_negative_female",
+      "predicted_probability": 0.0096,
+      "true_label": ">50K",
+      "sex": "Female",
+      "race": "White",
+      "top_contributions": [
+        {
+          "feature": "marital_status_Married-civ-spouse",
+          "label": "marital_status_Married-civ-spouse = no",
+          "shap_value": -0.8159
+        },
+        {
+          "feature": "education_num",
+          "label": "education_num = 7",
+          "shap_value": -0.57
+        },
+        {
+          "feature": "occupation_Other-service",
+          "label": "occupation_Other-service = yes",
+          "shap_value": -0.4465
+        }
+      ]
+    },
+    {
+      "case": "false_positive_male",
+      "predicted_probability": 0.9969,
+      "true_label": "<=50K",
+      "sex": "Male",
+      "race": "Amer-Indian-Eskimo",
+      "top_contributions": [
+        {
+          "feature": "workclass_State-gov",
+          "label": "workclass_State-gov = yes",
+          "shap_value": 2.3742
+        },
+        {
+          "feature": "race_Amer-Indian-Eskimo",
+          "label": "race_Amer-Indian-Eskimo = yes",
+          "shap_value": 2.3156
+        },
+        {
+          "feature": "age",
+          "label": "age = 30",
+          "shap_value": 2.0105
+        }
+      ]
+    },
+    {
+      "case": "false_negative_male",
+      "predicted_probability": 0.0039,
+      "true_label": ">50K",
+      "sex": "Male",
+      "race": "White",
+      "top_contributions": [
+        {
+          "feature": "age",
+          "label": "age = 22",
+          "shap_value": -1.1612
+        },
+        {
+          "feature": "marital_status_Married-civ-spouse",
+          "label": "marital_status_Married-civ-spouse = no",
+          "shap_value": -0.8783
+        },
+        {
+          "feature": "hours_per_week",
+          "label": "hours_per_week = 15",
+          "shap_value": -0.5936
+        }
+      ]
+    },
+    {
+      "case": "typical_true_positive",
+      "predicted_probability": 0.8304,
+      "true_label": ">50K",
+      "sex": "Female",
+      "race": "White",
+      "top_contributions": [
+        {
+          "feature": "capital_gain",
+          "label": "capital_gain = 8614",
+          "shap_value": 6.3332
+        },
+        {
+          "feature": "age",
+          "label": "age = 23",
+          "shap_value": -0.8769
+        },
+        {
+          "feature": "marital_status_Married-civ-spouse",
+          "label": "marital_status_Married-civ-spouse = no",
+          "shap_value": -0.5395
+        }
+      ]
+    },
+    {
+      "case": "typical_true_negative",
+      "predicted_probability": 0.0336,
+      "true_label": "<=50K",
+      "sex": "Male",
+      "race": "Asian-Pac-Islander",
+      "top_contributions": [
+        {
+          "feature": "marital_status_Married-civ-spouse",
+          "label": "marital_status_Married-civ-spouse = no",
+          "shap_value": -1.0285
+        },
+        {
+          "feature": "age",
+          "label": "age = 26",
+          "shap_value": -0.8959
+        },
+        {
+          "feature": "education_num",
+          "label": "education_num = 13",
+          "shap_value": 0.4442
+        }
+      ]
+    }
+  ]
+}

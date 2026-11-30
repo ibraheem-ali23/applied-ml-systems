@@ -1,0 +1,13 @@
+feature,mean_abs_shap,share
+marital_status,1.01438,0.28553
+age,0.57017,0.16049
+education_num,0.40807,0.11487
+capital_gain,0.37039,0.10426
+hours_per_week,0.30684,0.08637
+occupation,0.30162,0.0849
+sex,0.19917,0.05607
+relationship,0.1242,0.03496
+capital_loss,0.11833,0.03331
+workclass,0.0748,0.02105
+native_country,0.03908,0.011
+race,0.02551,0.00718
