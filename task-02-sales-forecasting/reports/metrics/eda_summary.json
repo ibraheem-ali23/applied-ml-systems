@@ -1,0 +1,50 @@
+{
+  "period": {
+    "start": "2010-02-05",
+    "end": "2011-12-30",
+    "weeks": 100,
+    "stores": 45,
+    "rows": 4500
+  },
+  "total_weekly_sales": {
+    "mean": 47370861.28,
+    "std": 6301883.32,
+    "min": 39599852.99,
+    "max": 80931415.6,
+    "max_week": "2010-12-24"
+  },
+  "mean_store_week_sales_by_store_type": {
+    "A": 1383471.97,
+    "B": 831821.61,
+    "C": 465585.1
+  },
+  "mean_store_week_sales_holiday_vs_normal": {
+    "holiday": 1130444.68,
+    "normal": 1045924.17
+  },
+  "holiday_lift_by_type": {
+    "christmas": 0.715,
+    "labor_day": 1.0356,
+    "super_bowl": 1.0602,
+    "thanksgiving": 1.3352
+  },
+  "autocorrelation_total_sales": {
+    "1": 0.3335,
+    "2": 0.282,
+    "4": 0.2859,
+    "13": -0.1528,
+    "26": 0.0518,
+    "52": 0.9528
+  },
+  "markdown_data_available_share_of_train_rows": 0.08,
+  "highest_mean_sales_stores": [
+    20,
+    14,
+    4
+  ],
+  "lowest_mean_sales_stores": [
+    33,
+    44,
+    5
+  ]
+}

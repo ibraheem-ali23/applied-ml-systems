@@ -1,0 +1,89 @@
+{
+  "forecasting_task": "one-step-ahead weekly sales per store (history up to week t-1 is known)",
+  "split": {
+    "train": {
+      "start": "2010-02-05",
+      "end": "2011-12-30",
+      "weeks": 100,
+      "rows": 4500
+    },
+    "validation": {
+      "start": "2012-01-06",
+      "end": "2012-05-25",
+      "weeks": 21,
+      "rows": 945
+    },
+    "test": {
+      "start": "2012-06-01",
+      "end": "2012-10-26",
+      "weeks": 22,
+      "rows": 990
+    }
+  },
+  "complete_feature_rows": {
+    "train": 2160,
+    "validation": 945,
+    "test": 990
+  },
+  "feature_groups": {
+    "calendar (known in advance)": [
+      "week_of_year",
+      "month",
+      "quarter",
+      "day_of_month",
+      "woy_sin",
+      "woy_cos"
+    ],
+    "holiday (known in advance)": [
+      "is_holiday",
+      "holiday_super_bowl",
+      "holiday_labor_day",
+      "holiday_thanksgiving",
+      "holiday_christmas"
+    ],
+    "static store attributes": [
+      "store_type",
+      "store_size"
+    ],
+    "data-availability flag (known in advance)": [
+      "markdown_data_available"
+    ],
+    "target lags (past sales)": [
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_4",
+      "lag_8",
+      "lag_52"
+    ],
+    "rolling statistics of past sales": [
+      "roll_mean_4",
+      "roll_std_4",
+      "roll_mean_8",
+      "roll_std_8",
+      "roll_mean_13",
+      "roll_std_13"
+    ],
+    "exogenous variables lagged one week": [
+      "temperature_lag1",
+      "fuel_price_lag1",
+      "cpi_lag1",
+      "unemployment_lag1",
+      "markdown_total_lag1"
+    ]
+  },
+  "n_features": 31,
+  "causality_audit": {
+    "perturbation_pivot_week": "2011-06-17",
+    "rows_up_to_pivot_unchanged_by_perturbation": true,
+    "rows_after_pivot_react_to_perturbation": true,
+    "manual_recompute_rows_checked": 300,
+    "manual_recompute_mismatches": 0
+  },
+  "notes": [
+    "Chronological split by calendar weeks; no shuffling; all splits share the same stores.",
+    "Lags/rolling statistics are computed on the full chronological series, which is causal: row t only sees weeks before t.",
+    "Early weeks have missing lag/rolling values (warm-up); models must handle or drop them using training data only.",
+    "Imputation, scaling and encoding are fitted on the training split only (done in the modelling step)."
+  ]
+}
