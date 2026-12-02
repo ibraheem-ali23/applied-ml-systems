@@ -1,0 +1,23 @@
+{
+  "selection_rule": "model with the lowest validation WAPE within each group (baselines / ML)",
+  "training_rows_used": 2160,
+  "warmup_rows_dropped": 2340,
+  "best_baseline": {
+    "model": "seasonal_naive_lag52",
+    "validation_wape": 5.8434,
+    "test_wape": 5.1199
+  },
+  "best_ml": {
+    "model": "random_forest",
+    "best_params": {
+      "max_depth": 12,
+      "min_samples_leaf": 5
+    },
+    "validation_wape": 5.0063,
+    "test_wape": 3.393
+  },
+  "test_wape_improvement_vs_best_baseline_pct": 33.73,
+  "importance_model": "random_forest",
+  "importance_measured_on": "validation weeks (increase in MAE when a feature is shuffled)",
+  "importance_note": "roll_mean_13 is also the scale reference of the models, so its importance includes that role."
+}

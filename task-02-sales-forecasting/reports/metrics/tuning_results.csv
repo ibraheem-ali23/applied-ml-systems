@@ -1,0 +1,24 @@
+model,params,validation_wape,validation_mae,validation_rmse,fit_seconds
+ridge,"{""alpha"": 0.1}",7.6219,78247.964,112763.441,0.1
+ridge,"{""alpha"": 1.0}",7.5478,77487.4792,112025.009,0.08
+ridge,"{""alpha"": 10.0}",7.704,79090.7056,114425.4278,0.05
+ridge,"{""alpha"": 100.0}",6.6433,68201.3136,103304.1962,0.13
+ridge,"{""alpha"": 1000.0}",7.6337,78369.2183,129436.9444,0.03
+random_forest,"{""max_depth"": 6, ""min_samples_leaf"": 1}",5.2105,53491.7831,81669.5515,2.75
+random_forest,"{""max_depth"": 6, ""min_samples_leaf"": 5}",5.1636,53010.3208,80822.7606,2.38
+random_forest,"{""max_depth"": 12, ""min_samples_leaf"": 1}",5.0514,51858.5666,79822.6914,4.5
+random_forest,"{""max_depth"": 12, ""min_samples_leaf"": 5}",5.0063,51395.3862,78805.5372,3.82
+random_forest,"{""max_depth"": null, ""min_samples_leaf"": 1}",5.0748,52098.577,80267.1933,5.43
+random_forest,"{""max_depth"": null, ""min_samples_leaf"": 5}",5.0095,51428.0105,78859.545,3.81
+hist_gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 3, ""max_iter"": 200}",5.2944,54353.8236,81724.8998,3.34
+hist_gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 3, ""max_iter"": 400}",5.208,53466.037,79545.2186,0.86
+hist_gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 6, ""max_iter"": 200}",5.245,53845.8558,81398.3874,1.19
+hist_gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 6, ""max_iter"": 400}",5.374,55170.0048,82404.6331,1.72
+hist_gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 3, ""max_iter"": 200}",5.1726,53102.9994,78358.4413,0.41
+hist_gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 3, ""max_iter"": 400}",5.2587,53986.478,80588.4623,0.76
+hist_gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 6, ""max_iter"": 200}",5.3309,54728.4911,81442.2196,0.88
+hist_gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 6, ""max_iter"": 400}",5.4619,56073.3198,82847.4633,1.64
+lightgbm,"{""num_leaves"": 15, ""learning_rate"": 0.03, ""n_estimators"": 300}",5.8948,60517.493,94201.7343,0.6
+lightgbm,"{""num_leaves"": 15, ""learning_rate"": 0.1, ""n_estimators"": 300}",6.2996,64672.6342,101213.3654,0.37
+lightgbm,"{""num_leaves"": 31, ""learning_rate"": 0.03, ""n_estimators"": 300}",6.2083,63735.4394,100607.9436,0.76
+lightgbm,"{""num_leaves"": 31, ""learning_rate"": 0.1, ""n_estimators"": 300}",6.4394,66107.7286,105005.966,0.58
