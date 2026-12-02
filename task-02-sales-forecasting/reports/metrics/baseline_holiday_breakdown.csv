@@ -1,0 +1,17 @@
+model,split,week_type,n,mae,rmse,wape,smape,bias_pct
+naive_lag1,validation,non_holiday,900,68239.7441,104097.4232,6.6746,6.6786,0.2254
+naive_lag1,validation,holiday,45,90552.218,117527.3147,8.1482,7.9287,-7.8461
+naive_lag1,test,non_holiday,945,50537.2322,76028.6052,4.8651,4.8634,0.3585
+naive_lag1,test,holiday,45,67477.3449,101857.6045,6.2828,6.5696,-2.4217
+seasonal_naive_lag52,validation,non_holiday,900,59625.4538,86489.1898,5.832,6.3698,-3.2512
+seasonal_naive_lag52,validation,holiday,45,67265.1229,90418.3216,6.0527,6.2452,-5.3454
+seasonal_naive_lag52,test,non_holiday,945,52743.8115,82221.1515,5.0775,5.4399,-1.6317
+seasonal_naive_lag52,test,holiday,45,64234.3809,92824.4525,5.9808,6.3517,-3.2419
+moving_avg_4,validation,non_holiday,900,98595.2682,168873.6357,9.6437,8.8072,4.0182
+moving_avg_4,validation,holiday,45,167947.0019,212523.3307,15.1124,14.8765,-15.0037
+moving_avg_4,test,non_holiday,945,48396.4539,68870.845,4.659,4.6694,0.4993
+moving_avg_4,test,holiday,45,64558.1031,98972.3043,6.011,6.108,-2.046
+moving_avg_13,validation,non_holiday,900,102475.3361,153952.6646,10.0232,9.3243,6.3177
+moving_avg_13,validation,holiday,45,74568.3747,94326.7541,6.7099,7.304,2.2215
+moving_avg_13,test,non_holiday,945,51313.6626,73308.1667,4.9398,5.073,0.7778
+moving_avg_13,test,holiday,45,54211.9447,82680.9083,5.0477,5.3756,-1.8466
