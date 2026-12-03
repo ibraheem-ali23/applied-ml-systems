@@ -1,0 +1,154 @@
+{
+  "split": "test",
+  "models": {
+    "ml": "random_forest",
+    "baseline": "seasonal_naive_lag52"
+  },
+  "rows": 990,
+  "stores": 45,
+  "weeks": 22,
+  "overall": {
+    "ml_wape": 3.393,
+    "baseline_wape": 5.1199,
+    "ml_bias_pct": 0.505,
+    "ml_win_rate_pct": 67.68,
+    "ml_wape_improvement_pct": 33.73
+  },
+  "ml_abs_pct_error": {
+    "median": 2.594,
+    "p90": 7.231,
+    "p95": 9.188,
+    "p99": 14.747,
+    "max": 25.051,
+    "share_over_10pct": 3.84,
+    "share_over_20pct": 0.51
+  },
+  "size_group_ranges": {
+    "large": [
+      184109,
+      219622
+    ],
+    "medium": [
+      112238,
+      158114
+    ],
+    "small": [
+      34875,
+      103681
+    ]
+  },
+  "holiday_rows": 45,
+  "holidays_in_test": [
+    "labor_day"
+  ],
+  "segment_extremes_by_ml_wape": {
+    "store_type": {
+      "best": {
+        "value": "C",
+        "ml_wape": 2.5882,
+        "n": 132,
+        "low_sample": false
+      },
+      "worst": {
+        "value": "B",
+        "ml_wape": 3.5491,
+        "n": 374,
+        "low_sample": false
+      }
+    },
+    "size_group": {
+      "best": {
+        "value": "medium",
+        "ml_wape": 2.9947,
+        "n": 330,
+        "low_sample": false
+      },
+      "worst": {
+        "value": "small",
+        "ml_wape": 3.6072,
+        "n": 330,
+        "low_sample": false
+      }
+    },
+    "week_type": {
+      "best": {
+        "value": "non_holiday",
+        "ml_wape": 3.3747,
+        "n": 945,
+        "low_sample": false
+      },
+      "worst": {
+        "value": "holiday",
+        "ml_wape": 3.7653,
+        "n": 45,
+        "low_sample": true
+      }
+    },
+    "holiday_name": {
+      "best": {
+        "value": "none",
+        "ml_wape": 3.3747,
+        "n": 945,
+        "low_sample": false
+      },
+      "worst": {
+        "value": "labor_day",
+        "ml_wape": 3.7653,
+        "n": 45,
+        "low_sample": true
+      }
+    },
+    "month": {
+      "best": {
+        "value": "2012-06",
+        "ml_wape": 2.795,
+        "n": 225,
+        "low_sample": false
+      },
+      "worst": {
+        "value": "2012-07",
+        "ml_wape": 4.2706,
+        "n": 180,
+        "low_sample": false
+      }
+    }
+  },
+  "worst_stores_by_ml_wape": [
+    {
+      "store": 14,
+      "store_type": "A",
+      "store_size": 200898,
+      "ml_wape": 11.8205,
+      "baseline_wape": 18.3016
+    },
+    {
+      "store": 7,
+      "store_type": "B",
+      "store_size": 70713,
+      "ml_wape": 6.1095,
+      "baseline_wape": 3.9099
+    },
+    {
+      "store": 21,
+      "store_type": "B",
+      "store_size": 140167,
+      "ml_wape": 5.7589,
+      "baseline_wape": 7.9926
+    },
+    {
+      "store": 16,
+      "store_type": "B",
+      "store_size": 57197,
+      "ml_wape": 5.2704,
+      "baseline_wape": 3.1491
+    },
+    {
+      "store": 36,
+      "store_type": "A",
+      "store_size": 39910,
+      "ml_wape": 4.9349,
+      "baseline_wape": 19.5199
+    }
+  ],
+  "low_sample_threshold_rows": 100
+}
