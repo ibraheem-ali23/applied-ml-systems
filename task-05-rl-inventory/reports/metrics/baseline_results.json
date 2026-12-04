@@ -1,0 +1,543 @@
+{
+  "protocol": {
+    "tuning_seeds": {
+      "first": 0,
+      "last": 99,
+      "count": 100
+    },
+    "test_seeds": {
+      "first": 10000,
+      "last": 10199,
+      "count": 200
+    },
+    "tuning_objective": "highest mean episode reward on the training seeds, per product",
+    "evaluation": "once on the held-out test seeds; every policy sees identical demand on the same seed",
+    "policy_labels": {
+      "random": "Random order",
+      "constant": "Constant order",
+      "base_stock": "Base-stock (order-up-to S)",
+      "s_S": "(s, S) policy"
+    },
+    "metric_definitions": {
+      "fill_rate_pct": "units sold / units demanded, averaged over episodes",
+      "stockout_rate_pct": "share of weeks with at least one lost unit (service level = 100 - stockout rate)",
+      "mean_holding_cost": "holding cost per episode",
+      "mean_on_hand": "mean end-of-week on-hand inventory"
+    }
+  },
+  "products": [
+    {
+      "product": "P322",
+      "mean_weekly_quantity": 3.712,
+      "nonzero_weeks": 51
+    },
+    {
+      "product": "P431",
+      "mean_weekly_quantity": 6.135,
+      "nonzero_weeks": 52
+    },
+    {
+      "product": "P166",
+      "mean_weekly_quantity": 9.654,
+      "nonzero_weeks": 52
+    },
+    {
+      "product": "P486",
+      "mean_weekly_quantity": 18.173,
+      "nonzero_weeks": 52
+    },
+    {
+      "product": "P133",
+      "mean_weekly_quantity": 34.25,
+      "nonzero_weeks": 52
+    }
+  ],
+  "tuned_parameters": {
+    "P322": {
+      "random": {
+        "parameters": {},
+        "grid_size": 0,
+        "train_mean_reward": null
+      },
+      "constant": {
+        "parameters": {
+          "level": 6,
+          "quantity": 12
+        },
+        "grid_size": 9,
+        "train_mean_reward": 41.058
+      },
+      "base_stock": {
+        "parameters": {
+          "S": 20
+        },
+        "grid_size": 11,
+        "train_mean_reward": 131.814
+      },
+      "s_S": {
+        "parameters": {
+          "s": 12,
+          "S": 22
+        },
+        "grid_size": 66,
+        "train_mean_reward": 338.82000000000005
+      }
+    },
+    "P431": {
+      "random": {
+        "parameters": {},
+        "grid_size": 0,
+        "train_mean_reward": null
+      },
+      "constant": {
+        "parameters": {
+          "level": 3,
+          "quantity": 9
+        },
+        "grid_size": 9,
+        "train_mean_reward": 403.902
+      },
+      "base_stock": {
+        "parameters": {
+          "S": 30
+        },
+        "grid_size": 12,
+        "train_mean_reward": 486.23799999999994
+      },
+      "s_S": {
+        "parameters": {
+          "s": 21,
+          "S": 36
+        },
+        "grid_size": 78,
+        "train_mean_reward": 733.188
+      }
+    },
+    "P166": {
+      "random": {
+        "parameters": {},
+        "grid_size": 0,
+        "train_mean_reward": null
+      },
+      "constant": {
+        "parameters": {
+          "level": 2,
+          "quantity": 10
+        },
+        "grid_size": 9,
+        "train_mean_reward": 922.3920000000002
+      },
+      "base_stock": {
+        "parameters": {
+          "S": 40
+        },
+        "grid_size": 11,
+        "train_mean_reward": 1139.058
+      },
+      "s_S": {
+        "parameters": {
+          "s": 30,
+          "S": 50
+        },
+        "grid_size": 66,
+        "train_mean_reward": 1340.938
+      }
+    },
+    "P486": {
+      "random": {
+        "parameters": {},
+        "grid_size": 0,
+        "train_mean_reward": null
+      },
+      "constant": {
+        "parameters": {
+          "level": 3,
+          "quantity": 27
+        },
+        "grid_size": 9,
+        "train_mean_reward": 2116.202
+      },
+      "base_stock": {
+        "parameters": {
+          "S": 72
+        },
+        "grid_size": 12,
+        "train_mean_reward": 2614.6059999999998
+      },
+      "s_S": {
+        "parameters": {
+          "s": 54,
+          "S": 90
+        },
+        "grid_size": 78,
+        "train_mean_reward": 2732.616
+      }
+    },
+    "P133": {
+      "random": {
+        "parameters": {},
+        "grid_size": 0,
+        "train_mean_reward": null
+      },
+      "constant": {
+        "parameters": {
+          "level": 2,
+          "quantity": 34
+        },
+        "grid_size": 9,
+        "train_mean_reward": 4601.334
+      },
+      "base_stock": {
+        "parameters": {
+          "S": 136
+        },
+        "grid_size": 12,
+        "train_mean_reward": 5548.421999999999
+      },
+      "s_S": {
+        "parameters": {
+          "s": 119,
+          "S": 153
+        },
+        "grid_size": 78,
+        "train_mean_reward": 5587.408
+      }
+    }
+  },
+  "test_results": {
+    "random": {
+      "P322": {
+        "n_episodes": 200,
+        "mean_reward": 71.892,
+        "std_reward": 63.83366840555659,
+        "se_reward": 4.5137219797582535,
+        "fill_rate_pct": 94.643255196499,
+        "stockout_rate_pct": 6.673076923076923,
+        "mean_holding_cost": 107.57799999999999,
+        "mean_on_hand": 10.344038461538462,
+        "mean_ordering_cost": 1612.15,
+        "mean_orders_per_episode": 43.9,
+        "mean_lost_units": 10.46
+      },
+      "P431": {
+        "n_episodes": 200,
+        "mean_reward": 418.866,
+        "std_reward": 99.77489661217318,
+        "se_reward": 7.055150598665434,
+        "fill_rate_pct": 95.02500615240808,
+        "stockout_rate_pct": 7.182692307692308,
+        "mean_holding_cost": 164.83900000000003,
+        "mean_on_hand": 15.849903846153845,
+        "mean_ordering_cost": 2394.17,
+        "mean_orders_per_episode": 45.68,
+        "mean_lost_units": 16.025
+      },
+      "P166": {
+        "n_episodes": 200,
+        "mean_reward": 964.5879999999999,
+        "std_reward": 113.3808801160028,
+        "se_reward": 8.017238918692456,
+        "fill_rate_pct": 97.08023219399449,
+        "stockout_rate_pct": 4.692307692307693,
+        "mean_holding_cost": 253.75699999999998,
+        "mean_on_hand": 24.399711538461542,
+        "mean_ordering_cost": 3607.07,
+        "mean_orders_per_episode": 45.95,
+        "mean_lost_units": 14.745
+      },
+      "P486": {
+        "n_episodes": 200,
+        "mean_reward": 2124.0029999999997,
+        "std_reward": 180.06662248642405,
+        "se_reward": 12.73263298255085,
+        "fill_rate_pct": 95.7775813764725,
+        "stockout_rate_pct": 5.528846153846153,
+        "mean_holding_cost": 491.097,
+        "mean_on_hand": 47.220865384615394,
+        "mean_ordering_cost": 6314.46,
+        "mean_orders_per_episode": 46.005,
+        "mean_lost_units": 39.98
+      },
+      "P133": {
+        "n_episodes": 200,
+        "mean_reward": 4541.025,
+        "std_reward": 280.620333606041,
+        "se_reward": 19.84285408316628,
+        "fill_rate_pct": 96.89725503433394,
+        "stockout_rate_pct": 4.461538461538462,
+        "mean_holding_cost": 895.99,
+        "mean_on_hand": 86.15288461538461,
+        "mean_ordering_cost": 11670.89,
+        "mean_orders_per_episode": 46.07,
+        "mean_lost_units": 55.365
+      }
+    },
+    "constant": {
+      "P322": {
+        "n_episodes": 200,
+        "mean_reward": 43.101000000000006,
+        "std_reward": 55.867618105337364,
+        "se_reward": 3.9504371611024385,
+        "fill_rate_pct": 97.40759905109893,
+        "stockout_rate_pct": 3.653846153846154,
+        "mean_holding_cost": 120.17400000000002,
+        "mean_on_hand": 11.555192307692309,
+        "mean_ordering_cost": 1698.61,
+        "mean_orders_per_episode": 48.55,
+        "mean_lost_units": 5.055
+      },
+      "P431": {
+        "n_episodes": 200,
+        "mean_reward": 398.836,
+        "std_reward": 83.793260207975,
+        "se_reward": 5.925078251078801,
+        "fill_rate_pct": 97.48841273235544,
+        "stockout_rate_pct": 4.653846153846153,
+        "mean_holding_cost": 169.69400000000002,
+        "mean_on_hand": 16.31673076923077,
+        "mean_ordering_cost": 2512.5,
+        "mean_orders_per_episode": 51.615,
+        "mean_lost_units": 8.09
+      },
+      "P166": {
+        "n_episodes": 200,
+        "mean_reward": 925.029,
+        "std_reward": 122.2399393523423,
+        "se_reward": 8.643669004787355,
+        "fill_rate_pct": 93.97960513360138,
+        "stockout_rate_pct": 15.14423076923077,
+        "mean_holding_cost": 139.516,
+        "mean_on_hand": 13.415,
+        "mean_ordering_cost": 3555.6,
+        "mean_orders_per_episode": 51.99,
+        "mean_lost_units": 30.535
+      },
+      "P486": {
+        "n_episodes": 200,
+        "mean_reward": 2094.486,
+        "std_reward": 150.0682799502819,
+        "se_reward": 10.611429839384552,
+        "fill_rate_pct": 97.06906367375078,
+        "stockout_rate_pct": 3.6249999999999996,
+        "mean_holding_cost": 524.394,
+        "mean_on_hand": 50.4225,
+        "mean_ordering_cost": 6470.32,
+        "mean_orders_per_episode": 52.0,
+        "mean_lost_units": 27.7
+      },
+      "P133": {
+        "n_episodes": 200,
+        "mean_reward": 4562.823,
+        "std_reward": 371.64759672539094,
+        "se_reward": 26.279453585620725,
+        "fill_rate_pct": 92.00764603904719,
+        "stockout_rate_pct": 30.0,
+        "mean_holding_cost": 311.112,
+        "mean_on_hand": 29.91461538461538,
+        "mean_ordering_cost": 11097.25,
+        "mean_orders_per_episode": 52.0,
+        "mean_lost_units": 142.805
+      }
+    },
+    "base_stock": {
+      "P322": {
+        "n_episodes": 200,
+        "mean_reward": 133.85299999999998,
+        "std_reward": 45.56026867136579,
+        "se_reward": 3.2215974930203766,
+        "fill_rate_pct": 95.77411370498456,
+        "stockout_rate_pct": 5.903846153846154,
+        "mean_holding_cost": 93.352,
+        "mean_on_hand": 8.976153846153846,
+        "mean_ordering_cost": 1592.95,
+        "mean_orders_per_episode": 41.695,
+        "mean_lost_units": 8.265
+      },
+      "P431": {
+        "n_episodes": 200,
+        "mean_reward": 477.92100000000005,
+        "std_reward": 69.6996713040994,
+        "se_reward": 4.92851102256021,
+        "fill_rate_pct": 96.04876867562689,
+        "stockout_rate_pct": 7.259615384615385,
+        "mean_holding_cost": 123.68900000000002,
+        "mean_on_hand": 11.893173076923077,
+        "mean_ordering_cost": 2419.1,
+        "mean_orders_per_episode": 48.41,
+        "mean_lost_units": 12.73
+      },
+      "P166": {
+        "n_episodes": 200,
+        "mean_reward": 1135.601,
+        "std_reward": 85.93832893944658,
+        "se_reward": 6.07675751569228,
+        "fill_rate_pct": 96.81942113341172,
+        "stockout_rate_pct": 7.1923076923076925,
+        "mean_holding_cost": 117.74400000000001,
+        "mean_on_hand": 11.321538461538461,
+        "mean_ordering_cost": 3554.65,
+        "mean_orders_per_episode": 50.44,
+        "mean_lost_units": 16.085
+      },
+      "P486": {
+        "n_episodes": 200,
+        "mean_reward": 2601.1620000000003,
+        "std_reward": 129.29498723702756,
+        "se_reward": 9.14253622487303,
+        "fill_rate_pct": 96.08310931924666,
+        "stockout_rate_pct": 7.490384615384617,
+        "mean_holding_cost": 193.37300000000002,
+        "mean_on_hand": 18.59355769230769,
+        "mean_ordering_cost": 6172.14,
+        "mean_orders_per_episode": 50.7,
+        "mean_lost_units": 37.125
+      },
+      "P133": {
+        "n_episodes": 200,
+        "mean_reward": 5530.135,
+        "std_reward": 186.60940309000517,
+        "se_reward": 13.195277435811652,
+        "fill_rate_pct": 97.73738946449151,
+        "stockout_rate_pct": 4.769230769230769,
+        "mean_holding_cost": 344.34,
+        "mean_on_hand": 33.10961538461538,
+        "mean_ordering_cost": 11428.17,
+        "mean_orders_per_episode": 51.06,
+        "mean_lost_units": 40.385
+      }
+    },
+    "s_S": {
+      "P322": {
+        "n_episodes": 200,
+        "mean_reward": 346.20399999999995,
+        "std_reward": 51.298813096655834,
+        "se_reward": 3.6273738607466615,
+        "fill_rate_pct": 90.7335545780285,
+        "stockout_rate_pct": 10.153846153846153,
+        "mean_holding_cost": 81.891,
+        "mean_on_hand": 7.874134615384617,
+        "mean_ordering_cost": 1264.79,
+        "mean_orders_per_episode": 15.305,
+        "mean_lost_units": 18.055
+      },
+      "P431": {
+        "n_episodes": 200,
+        "mean_reward": 724.887,
+        "std_reward": 72.65121351447358,
+        "se_reward": 5.137216573751601,
+        "fill_rate_pct": 93.72731394588311,
+        "stockout_rate_pct": 9.317307692307693,
+        "mean_holding_cost": 128.768,
+        "mean_on_hand": 12.381538461538462,
+        "mean_ordering_cost": 2070.4,
+        "mean_orders_per_episode": 17.41,
+        "mean_lost_units": 20.165
+      },
+      "P166": {
+        "n_episodes": 200,
+        "mean_reward": 1346.2920000000001,
+        "std_reward": 84.37663788695025,
+        "se_reward": 5.966329282358428,
+        "fill_rate_pct": 95.48421250338617,
+        "stockout_rate_pct": 8.75,
+        "mean_holding_cost": 149.213,
+        "mean_on_hand": 14.347403846153847,
+        "mean_ordering_cost": 3225.0,
+        "mean_orders_per_episode": 20.115,
+        "mean_lost_units": 22.815
+      },
+      "P486": {
+        "n_episodes": 200,
+        "mean_reward": 2711.57,
+        "std_reward": 149.85219485048432,
+        "se_reward": 10.596150315446529,
+        "fill_rate_pct": 94.42326092242581,
+        "stockout_rate_pct": 9.971153846153847,
+        "mean_holding_cost": 250.32,
+        "mean_on_hand": 24.06923076923077,
+        "mean_ordering_cost": 5799.97,
+        "mean_orders_per_episode": 20.665,
+        "mean_lost_units": 52.88
+      },
+      "P133": {
+        "n_episodes": 200,
+        "mean_reward": 5555.425999999999,
+        "std_reward": 198.82031008554566,
+        "se_reward": 14.058718949910146,
+        "fill_rate_pct": 97.64795536040322,
+        "stockout_rate_pct": 4.490384615384616,
+        "mean_holding_cost": 431.949,
+        "mean_on_hand": 41.533557692307696,
+        "mean_ordering_cost": 11294.6,
+        "mean_orders_per_episode": 36.53,
+        "mean_lost_units": 41.975
+      }
+    }
+  },
+  "average_over_products": {
+    "random": {
+      "mean_reward": 1624.0747999999999,
+      "std_reward": 147.53528024523953,
+      "se_reward": 10.432319712566656,
+      "fill_rate_pct": 95.8846659907416,
+      "stockout_rate_pct": 5.707692307692308,
+      "mean_holding_cost": 382.6522,
+      "mean_on_hand": 36.79348076923077,
+      "mean_ordering_cost": 5119.748,
+      "mean_orders_per_episode": 45.521,
+      "mean_lost_units": 27.314999999999998
+    },
+    "constant": {
+      "mean_reward": 1604.855,
+      "std_reward": 156.7233388682655,
+      "se_reward": 11.082013568394775,
+      "fill_rate_pct": 95.59046532597074,
+      "stockout_rate_pct": 11.415384615384616,
+      "mean_holding_cost": 252.978,
+      "mean_on_hand": 24.32480769230769,
+      "mean_ordering_cost": 5066.856,
+      "mean_orders_per_episode": 51.230999999999995,
+      "mean_lost_units": 42.837
+    },
+    "base_stock": {
+      "mean_reward": 1975.7344,
+      "std_reward": 103.42053184838889,
+      "se_reward": 7.31293593839151,
+      "fill_rate_pct": 96.49256045955227,
+      "stockout_rate_pct": 6.523076923076924,
+      "mean_holding_cost": 174.49960000000002,
+      "mean_on_hand": 16.77880769230769,
+      "mean_ordering_cost": 5033.402,
+      "mean_orders_per_episode": 48.461,
+      "mean_lost_units": 22.918
+    },
+    "s_S": {
+      "mean_reward": 2136.8758,
+      "std_reward": 111.39983388682194,
+      "se_reward": 7.877157796442674,
+      "fill_rate_pct": 94.40325946202536,
+      "stockout_rate_pct": 8.536538461538461,
+      "mean_holding_cost": 208.4282,
+      "mean_on_hand": 20.04117307692308,
+      "mean_ordering_cost": 4730.952,
+      "mean_orders_per_episode": 22.005000000000003,
+      "mean_lost_units": 31.178000000000004
+    }
+  },
+  "ranking_by_average_reward": [
+    "s_S",
+    "base_stock",
+    "random",
+    "constant"
+  ],
+  "products_won_by_policy": {
+    "random": 0,
+    "constant": 0,
+    "base_stock": 0,
+    "s_S": 5
+  },
+  "notes": [
+    "Results are simulated comparisons under assumed prices, costs and lead time; they are not measured savings.",
+    "Average rows weight every product equally; rewards of products with larger demand are larger in absolute terms."
+  ]
+}
