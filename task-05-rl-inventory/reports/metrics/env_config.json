@@ -1,0 +1,499 @@
+{
+  "environment": {
+    "description": "Single-product weekly replenishment with lost sales, lead time and a capacity cap.",
+    "api": "reset(seed) -> (obs, info); step(action) -> (obs, reward, terminated, truncated, info); time-limit truncation at the horizon",
+    "observation": "[on_hand, pipeline orders (lead_time - 1 values, oldest first), week_of_year]",
+    "action": "integer a in [0, n_actions - 1]; order quantity = min(a * order_step, capacity - inventory_position)",
+    "demand": "Poisson(weekly_mean[week_of_year]); the whole episode demand path is drawn at reset and does not depend on actions",
+    "reward": "unit_price*sales - (unit_cost*order + fixed_order_cost*1[order>0]) - holding_cost*on_hand_end - shortage_penalty*lost_sales",
+    "parameters": {
+      "horizon": 52,
+      "season_length": 52,
+      "start_week": 0,
+      "lead_time": 2,
+      "unit_price": 10.0,
+      "unit_cost": 6.0,
+      "fixed_order_cost": 10.0,
+      "holding_cost": 0.2,
+      "shortage_penalty": 3.0,
+      "capacity_weeks": 6.0,
+      "initial_inventory_weeks": 1.0,
+      "n_actions": 9,
+      "order_step_fraction": 0.5
+    },
+    "parameter_note": "Prices, costs, lead time and capacity are modelling assumptions; they are not fields of the dataset.",
+    "products": [
+      {
+        "product": "P322",
+        "mean_weekly_demand": 3.7115,
+        "order_step": 2,
+        "max_order": 16,
+        "capacity": 23,
+        "initial_inventory": 4,
+        "observation_layout": [
+          "on_hand",
+          "pipeline_1",
+          "week_of_year"
+        ],
+        "weekly_mean_profile": [
+          3.6667,
+          3.6667,
+          3.0,
+          3.6667,
+          4.0,
+          6.0,
+          6.0,
+          7.6667,
+          7.0,
+          5.6667,
+          4.0,
+          3.3333,
+          3.6667,
+          4.0,
+          5.0,
+          5.6667,
+          6.0,
+          5.3333,
+          4.3333,
+          3.0,
+          2.0,
+          2.0,
+          3.0,
+          4.6667,
+          5.6667,
+          5.0,
+          3.3333,
+          2.0,
+          2.0,
+          2.3333,
+          4.0,
+          3.6667,
+          4.3333,
+          2.3333,
+          2.6667,
+          2.0,
+          3.0,
+          3.3333,
+          3.0,
+          2.3333,
+          2.0,
+          1.6667,
+          1.0,
+          1.3333,
+          2.3333,
+          4.0,
+          4.3333,
+          3.6667,
+          2.6667,
+          4.0,
+          4.0,
+          4.6667
+        ]
+      },
+      {
+        "product": "P431",
+        "mean_weekly_demand": 6.1346,
+        "order_step": 3,
+        "max_order": 24,
+        "capacity": 37,
+        "initial_inventory": 6,
+        "observation_layout": [
+          "on_hand",
+          "pipeline_1",
+          "week_of_year"
+        ],
+        "weekly_mean_profile": [
+          7.6667,
+          4.3333,
+          4.0,
+          3.6667,
+          4.3333,
+          6.3333,
+          7.3333,
+          8.0,
+          7.6667,
+          7.6667,
+          7.3333,
+          9.3333,
+          8.0,
+          6.0,
+          3.3333,
+          4.0,
+          6.3333,
+          7.6667,
+          8.6667,
+          8.6667,
+          9.3333,
+          9.6667,
+          10.0,
+          10.3333,
+          10.6667,
+          8.0,
+          5.6667,
+          3.3333,
+          4.3333,
+          4.0,
+          3.3333,
+          3.0,
+          4.0,
+          3.6667,
+          5.6667,
+          4.6667,
+          5.6667,
+          4.3333,
+          5.0,
+          5.3333,
+          4.0,
+          4.0,
+          5.0,
+          6.0,
+          5.6667,
+          5.0,
+          5.3333,
+          5.3333,
+          5.6667,
+          6.0,
+          9.0,
+          7.6667
+        ]
+      },
+      {
+        "product": "P166",
+        "mean_weekly_demand": 9.6538,
+        "order_step": 5,
+        "max_order": 40,
+        "capacity": 58,
+        "initial_inventory": 10,
+        "observation_layout": [
+          "on_hand",
+          "pipeline_1",
+          "week_of_year"
+        ],
+        "weekly_mean_profile": [
+          9.3333,
+          8.6667,
+          10.0,
+          8.3333,
+          8.0,
+          9.3333,
+          12.3333,
+          12.6667,
+          10.0,
+          10.6667,
+          12.0,
+          13.0,
+          12.3333,
+          12.3333,
+          11.3333,
+          12.6667,
+          10.6667,
+          12.6667,
+          10.3333,
+          10.6667,
+          8.3333,
+          8.6667,
+          7.6667,
+          9.3333,
+          8.0,
+          8.0,
+          7.6667,
+          6.6667,
+          8.6667,
+          9.6667,
+          10.3333,
+          10.0,
+          9.3333,
+          8.6667,
+          8.6667,
+          7.6667,
+          9.0,
+          9.3333,
+          10.0,
+          8.3333,
+          9.0,
+          7.3333,
+          13.0,
+          12.0,
+          12.3333,
+          7.6667,
+          5.6667,
+          6.3333,
+          9.3333,
+          9.6667,
+          10.6667,
+          7.6667
+        ]
+      },
+      {
+        "product": "P486",
+        "mean_weekly_demand": 18.1731,
+        "order_step": 9,
+        "max_order": 72,
+        "capacity": 110,
+        "initial_inventory": 18,
+        "observation_layout": [
+          "on_hand",
+          "pipeline_1",
+          "week_of_year"
+        ],
+        "weekly_mean_profile": [
+          22.0,
+          23.6667,
+          22.0,
+          19.6667,
+          17.6667,
+          23.0,
+          20.3333,
+          24.0,
+          22.6667,
+          24.0,
+          21.3333,
+          19.0,
+          18.3333,
+          17.3333,
+          18.6667,
+          23.0,
+          21.6667,
+          23.0,
+          18.0,
+          19.0,
+          16.3333,
+          16.3333,
+          18.0,
+          19.3333,
+          21.0,
+          18.3333,
+          15.3333,
+          11.6667,
+          10.6667,
+          14.0,
+          19.6667,
+          22.3333,
+          19.3333,
+          16.0,
+          14.0,
+          13.6667,
+          13.3333,
+          16.6667,
+          17.6667,
+          19.0,
+          17.6667,
+          19.3333,
+          17.6667,
+          17.0,
+          15.0,
+          16.0,
+          15.0,
+          14.3333,
+          13.0,
+          14.0,
+          17.0,
+          18.0
+        ]
+      },
+      {
+        "product": "P133",
+        "mean_weekly_demand": 34.25,
+        "order_step": 17,
+        "max_order": 136,
+        "capacity": 206,
+        "initial_inventory": 34,
+        "observation_layout": [
+          "on_hand",
+          "pipeline_1",
+          "week_of_year"
+        ],
+        "weekly_mean_profile": [
+          31.6667,
+          35.6667,
+          38.3333,
+          35.6667,
+          40.0,
+          43.0,
+          43.6667,
+          40.6667,
+          37.6667,
+          39.3333,
+          39.0,
+          39.6667,
+          34.0,
+          37.3333,
+          38.0,
+          42.0,
+          41.3333,
+          38.6667,
+          40.3333,
+          39.6667,
+          39.0,
+          32.6667,
+          33.0,
+          33.0,
+          32.6667,
+          28.6667,
+          27.6667,
+          28.6667,
+          28.0,
+          29.0,
+          29.0,
+          29.6667,
+          28.3333,
+          28.6667,
+          31.0,
+          33.0,
+          33.3333,
+          35.6667,
+          38.3333,
+          40.0,
+          38.3333,
+          33.6667,
+          31.3333,
+          28.3333,
+          26.6667,
+          29.0,
+          30.3333,
+          35.3333,
+          32.0,
+          31.3333,
+          24.3333,
+          25.3333
+        ]
+      }
+    ]
+  },
+  "demand_source": {
+    "dataset": "UCI Sales Transactions Dataset Weekly",
+    "products_in_dataset": 811,
+    "products_eligible": 461,
+    "min_nonzero_weeks": 45,
+    "min_mean_weekly_demand": 3.0,
+    "quantiles": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "selected": [
+      {
+        "product": "P322",
+        "mean_weekly_quantity": 3.712,
+        "nonzero_weeks": 51
+      },
+      {
+        "product": "P431",
+        "mean_weekly_quantity": 6.135,
+        "nonzero_weeks": 52
+      },
+      {
+        "product": "P166",
+        "mean_weekly_quantity": 9.654,
+        "nonzero_weeks": 52
+      },
+      {
+        "product": "P486",
+        "mean_weekly_quantity": 18.173,
+        "nonzero_weeks": 52
+      },
+      {
+        "product": "P133",
+        "mean_weekly_quantity": 34.25,
+        "nonzero_weeks": 52
+      }
+    ],
+    "method": "Raw weekly quantities W0-W51 -> circular 3-week moving average (floor 0.1) = weekly Poisson mean; the simulator draws Poisson demand around it."
+  },
+  "seeds": {
+    "train": {
+      "first": 0,
+      "last": 99,
+      "count": 100
+    },
+    "validation": {
+      "first": 1000,
+      "last": 1049,
+      "count": 50
+    },
+    "test": {
+      "first": 10000,
+      "last": 10199,
+      "count": 200
+    },
+    "disjoint": true
+  },
+  "audit": {
+    "inventory_conservation": {
+      "passed": true,
+      "details": {
+        "stock_balance": "initial + received - sold = final on-hand",
+        "pipeline_balance": "placed - received = final pipeline",
+        "max_abs_stock_error": 0,
+        "max_abs_pipeline_error": 0
+      }
+    },
+    "bounds_and_reward_identity": {
+      "passed": true,
+      "details": {
+        "steps_checked": 780,
+        "violations": 0,
+        "max_reward_error": 0.0
+      }
+    },
+    "seed_determinism": {
+      "passed": true,
+      "details": {
+        "same_seed_identical": true,
+        "different_seed_differs": true
+      }
+    },
+    "common_random_numbers": {
+      "passed": true,
+      "details": {
+        "demand_independent_of_actions": true
+      }
+    },
+    "lead_time": {
+      "passed": true,
+      "details": {
+        "lead_time_1": true,
+        "lead_time_2": true,
+        "lead_time_3": true
+      }
+    },
+    "demand_statistics": {
+      "passed": true,
+      "details": {
+        "P322": {
+          "simulated_to_profile_mean_ratio": 1.003,
+          "dispersion_ratio": 0.9973,
+          "max_abs_z_score": 2.632,
+          "passed": true
+        },
+        "P431": {
+          "simulated_to_profile_mean_ratio": 1.0024,
+          "dispersion_ratio": 1.004,
+          "max_abs_z_score": 2.435,
+          "passed": true
+        },
+        "P166": {
+          "simulated_to_profile_mean_ratio": 1.0016,
+          "dispersion_ratio": 1.0007,
+          "max_abs_z_score": 3.271,
+          "passed": true
+        },
+        "P486": {
+          "simulated_to_profile_mean_ratio": 0.9994,
+          "dispersion_ratio": 0.9944,
+          "max_abs_z_score": 1.913,
+          "passed": true
+        },
+        "P133": {
+          "simulated_to_profile_mean_ratio": 0.9995,
+          "dispersion_ratio": 1.0011,
+          "max_abs_z_score": 2.686,
+          "passed": true
+        }
+      }
+    }
+  },
+  "all_checks_passed": true
+}
