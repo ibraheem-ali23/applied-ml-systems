@@ -1,0 +1,6 @@
+policy,product,parameters,n_episodes,mean_reward,std_reward,se_reward,fill_rate_pct,stockout_rate_pct,mean_holding_cost,mean_on_hand,mean_ordering_cost,mean_orders_per_episode,mean_lost_units
+q_learning,P322,best_episode=17000,200,347.715,40.2216,2.8441,91.3228,11.4231,79.75,7.6683,1279.59,24.135,16.965
+q_learning,P431,best_episode=20000,200,721.962,68.5141,4.8447,93.4173,9.5385,127.733,12.282,2059.93,30.355,21.275
+q_learning,P166,best_episode=20000,200,1386.254,116.1856,8.2156,97.6175,4.0673,207.171,19.9203,3267.22,34.375,12.035
+q_learning,P486,best_episode=10000,200,2714.08,149.8991,10.5995,94.429,7.3654,391.895,37.6822,5656.34,37.22,52.845
+q_learning,P133,best_episode=19000,200,5806.909,242.7208,17.163,98.0351,2.6923,733.136,70.4938,10831.89,39.99,35.055

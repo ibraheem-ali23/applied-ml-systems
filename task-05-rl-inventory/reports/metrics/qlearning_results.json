@@ -1,0 +1,147 @@
+{
+  "agent": "tabular Q-learning",
+  "hyper_parameters": {
+    "episodes": 20000,
+    "gamma": 0.99,
+    "alpha_start": 0.3,
+    "alpha_min": 0.03,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.05,
+    "exploration_fraction": 0.6,
+    "eval_every": 1000
+  },
+  "state_discretization": {
+    "on_hand_bin": "on_hand // order_step",
+    "pipeline_bin": "units in transit // order_step",
+    "season_phase": "week_of_year // 4"
+  },
+  "protocol": {
+    "training_seeds": "TRAIN seeds only (sampled with replacement)",
+    "model_selection": "best greedy validation reward, checked every 1000 episodes",
+    "test_evaluation": "greedy policy on the same held-out TEST seeds as the baselines, evaluated once",
+    "terminal_handling": "the last week of an episode is terminal (no bootstrapping)"
+  },
+  "per_product": {
+    "P322": {
+      "best_checkpoint_episode": 17000,
+      "best_validation_reward": 354.156,
+      "n_states": 1404,
+      "states_visited": 936,
+      "state_shape": [
+        12,
+        9,
+        13
+      ],
+      "test_metrics": {
+        "n_episodes": 200,
+        "mean_reward": 347.715,
+        "std_reward": 40.221594427514404,
+        "se_reward": 2.8440962169830484,
+        "fill_rate_pct": 91.3228344421714,
+        "stockout_rate_pct": 11.423076923076923,
+        "mean_holding_cost": 79.75000000000001,
+        "mean_on_hand": 7.668269230769231,
+        "mean_ordering_cost": 1279.59,
+        "mean_orders_per_episode": 24.135,
+        "mean_lost_units": 16.965
+      }
+    },
+    "P431": {
+      "best_checkpoint_episode": 20000,
+      "best_validation_reward": 726.344,
+      "n_states": 1521,
+      "states_visited": 1035,
+      "state_shape": [
+        13,
+        9,
+        13
+      ],
+      "test_metrics": {
+        "n_episodes": 200,
+        "mean_reward": 721.962,
+        "std_reward": 68.51414669604694,
+        "se_reward": 4.8446817735984675,
+        "fill_rate_pct": 93.41733541103453,
+        "stockout_rate_pct": 9.538461538461538,
+        "mean_holding_cost": 127.733,
+        "mean_on_hand": 12.282019230769231,
+        "mean_ordering_cost": 2059.93,
+        "mean_orders_per_episode": 30.355,
+        "mean_lost_units": 21.275
+      }
+    },
+    "P166": {
+      "best_checkpoint_episode": 20000,
+      "best_validation_reward": 1386.052,
+      "n_states": 1404,
+      "states_visited": 903,
+      "state_shape": [
+        12,
+        9,
+        13
+      ],
+      "test_metrics": {
+        "n_episodes": 200,
+        "mean_reward": 1386.2540000000001,
+        "std_reward": 116.185557202746,
+        "se_reward": 8.21555953739992,
+        "fill_rate_pct": 97.61753550395065,
+        "stockout_rate_pct": 4.0673076923076925,
+        "mean_holding_cost": 207.171,
+        "mean_on_hand": 19.920288461538462,
+        "mean_ordering_cost": 3267.22,
+        "mean_orders_per_episode": 34.375,
+        "mean_lost_units": 12.035
+      }
+    },
+    "P486": {
+      "best_checkpoint_episode": 10000,
+      "best_validation_reward": 2750.048,
+      "n_states": 1521,
+      "states_visited": 956,
+      "state_shape": [
+        13,
+        9,
+        13
+      ],
+      "test_metrics": {
+        "n_episodes": 200,
+        "mean_reward": 2714.08,
+        "std_reward": 149.89912453943302,
+        "se_reward": 10.59946874557599,
+        "fill_rate_pct": 94.42903552690586,
+        "stockout_rate_pct": 7.365384615384615,
+        "mean_holding_cost": 391.895,
+        "mean_on_hand": 37.68221153846154,
+        "mean_ordering_cost": 5656.34,
+        "mean_orders_per_episode": 37.22,
+        "mean_lost_units": 52.845
+      }
+    },
+    "P133": {
+      "best_checkpoint_episode": 19000,
+      "best_validation_reward": 5764.76,
+      "n_states": 1521,
+      "states_visited": 909,
+      "state_shape": [
+        13,
+        9,
+        13
+      ],
+      "test_metrics": {
+        "n_episodes": 200,
+        "mean_reward": 5806.908999999999,
+        "std_reward": 242.720834988858,
+        "se_reward": 17.162954835588252,
+        "fill_rate_pct": 98.03507367854642,
+        "stockout_rate_pct": 2.692307692307692,
+        "mean_holding_cost": 733.1360000000001,
+        "mean_on_hand": 70.49384615384615,
+        "mean_ordering_cost": 10831.89,
+        "mean_orders_per_episode": 39.99,
+        "mean_lost_units": 35.055
+      }
+    }
+  },
+  "runtime_seconds": 131.6
+}
