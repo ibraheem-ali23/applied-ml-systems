@@ -1,0 +1,282 @@
+{
+  "protocol": {
+    "test_seeds": {
+      "first": 10000,
+      "last": 10199,
+      "count": 200
+    },
+    "evaluation": "every policy is evaluated once, greedily, on the same held-out test seeds; demand depends on the seed only",
+    "tuning_and_training_seeds": "baselines are tuned and agents trained on the TRAIN seeds; agents are selected on the VALIDATION seeds",
+    "policies": {
+      "random": "Random order",
+      "constant": "Constant order",
+      "base_stock": "Base-stock (order-up-to S)",
+      "s_S": "(s, S) policy",
+      "q_learning": "Tabular Q-learning",
+      "dqn": "DQN"
+    },
+    "average_rows": "equal weight per product (rewards of larger products are larger in absolute terms)"
+  },
+  "average_over_products": {
+    "random": {
+      "mean_reward": 1624.0748,
+      "std_reward": 147.5353,
+      "se_reward": 10.4323,
+      "fill_rate_pct": 95.8847,
+      "stockout_rate_pct": 5.7077,
+      "mean_holding_cost": 382.6522,
+      "mean_on_hand": 36.7935,
+      "mean_ordering_cost": 5119.748,
+      "mean_orders_per_episode": 45.521,
+      "mean_lost_units": 27.315,
+      "gap_vs_s_S_pct": -37.9463
+    },
+    "constant": {
+      "mean_reward": 1604.855,
+      "std_reward": 156.7233,
+      "se_reward": 11.082,
+      "fill_rate_pct": 95.5905,
+      "stockout_rate_pct": 11.4154,
+      "mean_holding_cost": 252.978,
+      "mean_on_hand": 24.3248,
+      "mean_ordering_cost": 5066.856,
+      "mean_orders_per_episode": 51.231,
+      "mean_lost_units": 42.837,
+      "gap_vs_s_S_pct": -40.8891
+    },
+    "base_stock": {
+      "mean_reward": 1975.7344,
+      "std_reward": 103.4205,
+      "se_reward": 7.3129,
+      "fill_rate_pct": 96.4926,
+      "stockout_rate_pct": 6.5231,
+      "mean_holding_cost": 174.4996,
+      "mean_on_hand": 16.7788,
+      "mean_ordering_cost": 5033.402,
+      "mean_orders_per_episode": 48.461,
+      "mean_lost_units": 22.918,
+      "gap_vs_s_S_pct": -23.1167
+    },
+    "s_S": {
+      "mean_reward": 2136.8758,
+      "std_reward": 111.3998,
+      "se_reward": 7.8772,
+      "fill_rate_pct": 94.4033,
+      "stockout_rate_pct": 8.5365,
+      "mean_holding_cost": 208.4282,
+      "mean_on_hand": 20.0412,
+      "mean_ordering_cost": 4730.952,
+      "mean_orders_per_episode": 22.005,
+      "mean_lost_units": 31.178,
+      "gap_vs_s_S_pct": 0.0
+    },
+    "q_learning": {
+      "mean_reward": 2195.384,
+      "std_reward": 123.5082,
+      "se_reward": 8.7334,
+      "fill_rate_pct": 94.9643,
+      "stockout_rate_pct": 7.0173,
+      "mean_holding_cost": 307.937,
+      "mean_on_hand": 29.6093,
+      "mean_ordering_cost": 4618.994,
+      "mean_orders_per_episode": 33.215,
+      "mean_lost_units": 27.635,
+      "gap_vs_s_S_pct": 1.5241
+    },
+    "dqn": {
+      "mean_reward": 2425.6214,
+      "std_reward": 91.5685,
+      "se_reward": 6.4749,
+      "fill_rate_pct": 95.365,
+      "stockout_rate_pct": 8.2212,
+      "mean_holding_cost": 192.7586,
+      "mean_on_hand": 18.5345,
+      "mean_ordering_cost": 4471.838,
+      "mean_orders_per_episode": 24.101,
+      "mean_lost_units": 30.104,
+      "gap_vs_s_S_pct": 17.9665
+    }
+  },
+  "ranking_by_average_reward": [
+    "dqn",
+    "q_learning",
+    "s_S",
+    "base_stock",
+    "random",
+    "constant"
+  ],
+  "best_policy_per_product": {
+    "P133": "dqn",
+    "P166": "dqn",
+    "P322": "dqn",
+    "P431": "dqn",
+    "P486": "dqn"
+  },
+  "paired_difference_vs_s_S": {
+    "P322": {
+      "q_learning": {
+        "mean_difference": 1.511,
+        "se": 3.518,
+        "ci95": [
+          -5.384,
+          8.406
+        ],
+        "verdict": "no significant difference"
+      },
+      "dqn": {
+        "mean_difference": 102.354,
+        "se": 3.047,
+        "ci95": [
+          96.382,
+          108.326
+        ],
+        "verdict": "better"
+      },
+      "base_stock_vs_s_S": {
+        "mean_difference": -212.351,
+        "se": 3.044,
+        "ci95": [
+          -218.318,
+          -206.384
+        ],
+        "verdict": "worse"
+      }
+    },
+    "P431": {
+      "q_learning": {
+        "mean_difference": -2.925,
+        "se": 5.182,
+        "ci95": [
+          -13.082,
+          7.232
+        ],
+        "verdict": "no significant difference"
+      },
+      "dqn": {
+        "mean_difference": 151.349,
+        "se": 4.303,
+        "ci95": [
+          142.915,
+          159.783
+        ],
+        "verdict": "better"
+      },
+      "base_stock_vs_s_S": {
+        "mean_difference": -246.966,
+        "se": 3.644,
+        "ci95": [
+          -254.109,
+          -239.823
+        ],
+        "verdict": "worse"
+      }
+    },
+    "P166": {
+      "q_learning": {
+        "mean_difference": 39.962,
+        "se": 6.972,
+        "ci95": [
+          26.296,
+          53.628
+        ],
+        "verdict": "better"
+      },
+      "dqn": {
+        "mean_difference": 210.076,
+        "se": 5.373,
+        "ci95": [
+          199.546,
+          220.606
+        ],
+        "verdict": "better"
+      },
+      "base_stock_vs_s_S": {
+        "mean_difference": -210.691,
+        "se": 4.551,
+        "ci95": [
+          -219.61,
+          -201.772
+        ],
+        "verdict": "worse"
+      }
+    },
+    "P486": {
+      "q_learning": {
+        "mean_difference": 2.51,
+        "se": 12.082,
+        "ci95": [
+          -21.171,
+          26.191
+        ],
+        "verdict": "no significant difference"
+      },
+      "dqn": {
+        "mean_difference": 325.525,
+        "se": 9.471,
+        "ci95": [
+          306.961,
+          344.089
+        ],
+        "verdict": "better"
+      },
+      "base_stock_vs_s_S": {
+        "mean_difference": -110.408,
+        "se": 8.21,
+        "ci95": [
+          -126.5,
+          -94.316
+        ],
+        "verdict": "worse"
+      }
+    },
+    "P133": {
+      "q_learning": {
+        "mean_difference": 251.483,
+        "se": 11.46,
+        "ci95": [
+          229.021,
+          273.945
+        ],
+        "verdict": "better"
+      },
+      "dqn": {
+        "mean_difference": 654.424,
+        "se": 10.812,
+        "ci95": [
+          633.232,
+          675.616
+        ],
+        "verdict": "better"
+      },
+      "base_stock_vs_s_S": {
+        "mean_difference": -25.291,
+        "se": 7.599,
+        "ci95": [
+          -40.186,
+          -10.396
+        ],
+        "verdict": "worse"
+      }
+    }
+  },
+  "paired_verdict_counts_vs_s_S": {
+    "q_learning": {
+      "better": 2,
+      "worse": 0,
+      "no significant difference": 3
+    },
+    "dqn": {
+      "better": 5,
+      "worse": 0,
+      "no significant difference": 0
+    }
+  },
+  "reproducibility_check": {
+    "max_abs_reward_difference_after_resimulation": 1.8189894035458565e-12
+  },
+  "notes": [
+    "Results are simulated comparisons under assumed prices, costs and lead time; they are not measured savings.",
+    "Paired differences use the same demand seeds for both policies; the 95% interval is mean +/- 1.96 standard errors.",
+    "'no significant difference' means the interval contains 0 for that product."
+  ]
+}
