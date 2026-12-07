@@ -1,0 +1,503 @@
+"""Build the RL inventory report and the task README from the saved metric files.
+
+Every number in the generated Markdown is read from reports/metrics/ (JSON / CSV); nothing is typed by hand.
+
+Outputs
+  * reports/rl_inventory_report.md
+  * README.md - populated Markdown between <!-- BEGIN:name --> / <!-- END:name --> marker blocks.
+    If README.md already contains all marker blocks only those blocks are replaced (text you wrote
+    outside the markers is kept); otherwise the complete README is created from the built-in template.
+
+Run (after sensitivity.py):
+    python task-05-rl-inventory\\src\\build_report.py
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+
+import pandas as pd
+
+import config
+from utils import configure_logging
+
+logger = logging.getLogger(__name__)
+
+README_PATH = config.TASK_DIR / "README.md"
+REPORT_PATH = config.TASK_DIR / "reports" / "rl_inventory_report.md"
+BLOCK_NAMES = ["overview", "demand_data", "mdp_parameters", "protocol", "results", "paired_tests", "sensitivity", "limitations"]
+
+POLICY_ORDER = ["random", "constant", "base_stock", "s_S", "q_learning", "dqn"]
+SENS_POLICY_ORDER = ["s_S", "s_S_retuned", "base_stock", "q_learning", "dqn"]
+SENS_LABELS = {
+    "s_S": "(s, S) nominal",
+    "s_S_retuned": "(s, S) re-tuned",
+    "base_stock": "Base-stock nominal",
+    "q_learning": "Tabular Q-learning",
+    "dqn": "DQN",
+}
+PARAMETER_MEANING = {
+    "horizon": "weeks per episode",
+    "season_length": "weeks in the seasonal cycle",
+    "start_week": "week of year at which every episode starts",
+    "lead_time": "weeks between ordering and receiving",
+    "unit_price": "revenue per unit sold",
+    "unit_cost": "purchase cost per unit",
+    "fixed_order_cost": "cost charged whenever an order is placed",
+    "holding_cost": "cost per unit of end-of-week on-hand inventory",
+    "shortage_penalty": "penalty per unit of lost sales",
+    "capacity_weeks": "warehouse capacity in weeks of mean demand",
+    "initial_inventory_weeks": "starting stock in weeks of mean demand",
+    "n_actions": "number of discrete order levels",
+    "order_step_fraction": "order step (pack size) as a fraction of mean weekly demand",
+}
+FIGURES = [
+    ("policy_comparison.png", "Reward, fill rate and stockout rate of all policies"),
+    ("learning_curves.png", "Learning curves of the RL agents vs the (s, S) reference"),
+    ("test_trajectory.png", "One held-out test episode: (s, S) vs the best RL agent"),
+    ("policy_heatmap.png", "Learned order quantity vs on-hand stock and week of year"),
+    ("sensitivity_analysis.png", "Sensitivity and stress tests"),
+]
+
+
+# --------------------------------------------------------------------------- #
+# Helpers
+# --------------------------------------------------------------------------- #
+def begin(name: str) -> str:
+    return "<" + "!-- BEGIN:" + name + " --" + ">"
+
+
+def end(name: str) -> str:
+    return "<" + "!-- END:" + name + " --" + ">"
+
+
+def wrap(name: str, content: str) -> str:
+    return f"{begin(name)}\n{content.strip()}\n{end(name)}"
+
+
+def read_json(filename: str) -> dict:
+    path = config.METRICS_DIR / filename
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run the earlier pipeline steps first.")
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def read_csv(filename: str) -> pd.DataFrame:
+    path = config.METRICS_DIR / filename
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run the earlier pipeline steps first.")
+    return pd.read_csv(path)
+
+
+def md_table(headers: list[str], rows: list[list]) -> str:
+    lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
+    lines.extend("| " + " | ".join(str(cell) for cell in row) + " |" for row in rows)
+    return "\n".join(lines)
+
+
+def num(value: float, digits: int = 1) -> str:
+    return f"{float(value):,.{digits}f}"
+
+
+def signed(value: float, digits: int = 1) -> str:
+    return f"{float(value):+,.{digits}f}"
+
+
+def join_names(names: list[str]) -> str:
+    return ", ".join(f"`{name}`" for name in names) if names else "none"
+
+
+class Data:
+    """All saved results used by the report."""
+
+    def __init__(self) -> None:
+        self.env = read_json("env_config.json")
+        self.baselines = read_json("baseline_results.json")
+        self.rl = read_json("rl_comparison.json")
+        self.q = read_json("qlearning_results.json")
+        self.dqn = read_json("dqn_results.json")
+        self.sens = read_json("sensitivity_summary.json")
+        self.comparison = read_csv("model_comparison.csv")
+        self.labels = self.rl["protocol"]["policies"]
+        self.params = self.env["environment"]["parameters"]
+        self.products = [item["product"] for item in self.env["environment"]["products"]]
+        self.n_products = len(self.products)
+        self.n_test = self.rl["protocol"]["test_seeds"]["count"]
+
+
+# --------------------------------------------------------------------------- #
+# Blocks (all numbers come from the files)
+# --------------------------------------------------------------------------- #
+def block_overview(d: Data) -> str:
+    average = d.rl["average_over_products"]
+    ranking = d.rl["ranking_by_average_reward"]
+    best = ranking[0]
+    verdicts = d.rl["paired_verdict_counts_vs_s_S"]
+    lines = [
+        f"- **Setting:** {d.n_products} products from the UCI weekly sales data, {d.n_test} held-out test episodes per product; "
+        "every policy is evaluated on identical demand (same seeds).",
+        "- **Ranking by average test reward:** " + " > ".join(f"{d.labels[kind]} ({num(average[kind]['mean_reward'])})" for kind in ranking) + ".",
+        f"- **Best policy:** {d.labels[best]}, {signed(average[best]['gap_vs_s_S_pct'])}% vs the tuned (s, S) (mean of per-product differences).",
+    ]
+    for agent in ("q_learning", "dqn"):
+        counts = verdicts[agent]
+        lines.append(
+            f"- **{d.labels[agent]} vs tuned (s, S), paired on test seeds:** better for {counts['better']} of {d.n_products} products, "
+            f"worse for {counts['worse']}, no significant difference for {counts['no significant difference']}."
+        )
+    sens = d.sens
+    n_scenarios = len(sens["scenarios"])
+    for agent in ("q_learning", "dqn"):
+        wins = [s for s, c in sens["paired_verdict_counts_vs_nominal_s_S"].items() if c[agent]["better"] > d.n_products / 2]
+        losses = [s for s, c in sens["paired_verdict_counts_vs_nominal_s_S"].items() if c[agent]["worse"] > d.n_products / 2]
+        lines.append(
+            f"- **Stress tests ({n_scenarios} scenarios, no retraining), {d.labels[agent]} vs nominal (s, S):** better in most products in "
+            f"{len(wins)} scenarios, worse in most products in {len(losses)} ({join_names(losses)})."
+        )
+    best_counts: dict[str, int] = {}
+    for kind in sens["best_policy_per_scenario"].values():
+        best_counts[kind] = best_counts.get(kind, 0) + 1
+    lines.append("- **Best policy per stress scenario (average reward):** " + ", ".join(f"{SENS_LABELS[k]} in {v}" for k, v in sorted(best_counts.items(), key=lambda item: -item[1])) + ".")
+    return "\n".join(lines)
+
+
+def block_demand_data(d: Data) -> str:
+    source = d.env["demand_source"]
+    products = d.env["environment"]["products"]
+    rows = []
+    for product, selected in zip(products, source["selected"]):
+        rows.append([product["product"], num(selected["mean_weekly_quantity"], 2), selected["nonzero_weeks"], num(product["mean_weekly_demand"], 2), product["order_step"], product["capacity"], product["initial_inventory"]])
+    table = md_table(["Product", "Mean raw weekly quantity", "Non-zero weeks", "Mean demand rate", "Order step", "Capacity", "Starting stock"], rows)
+    return (
+        f"- **Source:** {source['dataset']} ({source['products_in_dataset']} products); only the raw weekly quantity columns W0-W51 are used.\n"
+        f"- **Product subset:** {source['products_eligible']} products sold in at least {source['min_nonzero_weeks']} weeks with a mean of at least "
+        f"{source['min_mean_weekly_demand']} units per week; {d.n_products} products were taken at evenly spaced quantiles ({', '.join(str(q) for q in source['quantiles'])}) of their mean weekly quantity.\n"
+        f"- **Derived demand:** {source['method']}\n\n{table}"
+    )
+
+
+def block_mdp_parameters(d: Data) -> str:
+    rows = [[f"`{name}`", value, PARAMETER_MEANING.get(name, "")] for name, value in d.params.items()]
+    environment = d.env["environment"]
+    return (
+        f"{md_table(['Parameter', 'Value', 'Meaning'], rows)}\n\n"
+        f"- **Observation:** {environment['observation']}.\n- **Action:** {environment['action']}.\n"
+        f"- **Reward:** `{environment['reward']}`.\n- {environment['parameter_note']}"
+    )
+
+
+def block_protocol(d: Data) -> str:
+    seeds = d.env["seeds"]
+    seed_rows = [
+        ["train", f"{seeds['train']['first']}-{seeds['train']['last']}", seeds["train"]["count"], "tune baselines, train agents"],
+        ["validation", f"{seeds['validation']['first']}-{seeds['validation']['last']}", seeds["validation"]["count"], "select the best agent checkpoint"],
+        ["test", f"{seeds['test']['first']}-{seeds['test']['last']}", seeds["test"]["count"], "final held-out evaluation (once)"],
+    ]
+    tuned = d.baselines["tuned_parameters"]
+    tuned_rows = [
+        [product, tuned[product]["constant"]["parameters"]["level"], tuned[product]["base_stock"]["parameters"]["S"], tuned[product]["s_S"]["parameters"]["s"], tuned[product]["s_S"]["parameters"]["S"]]
+        for product in d.products
+    ]
+    q_cfg, dqn_cfg = d.q["hyper_parameters"], d.dqn["hyper_parameters"]
+    first_q = next(iter(d.q["per_product"].values()))
+    first_dqn = next(iter(d.dqn["per_product"].values()))
+    agent_rows = [
+        ["Tabular Q-learning", f"{q_cfg['episodes']:,} episodes; gamma {q_cfg['gamma']}; step size {q_cfg['alpha_start']} to {q_cfg['alpha_min']}; epsilon {q_cfg['epsilon_start']} to {q_cfg['epsilon_min']} over {q_cfg['exploration_fraction']:.0%} of the episodes; validation every {q_cfg['eval_every']:,} episodes",
+         f"state = on-hand bin x pipeline bin x season phase ({' x '.join(str(n) for n in first_q['state_shape'])} = {first_q['n_states']:,} states); {d.q['state_discretization']['on_hand_bin']}, {d.q['state_discretization']['season_phase']}"],
+        ["DQN (NumPy)", f"{dqn_cfg['episodes']:,} episodes; gamma {dqn_cfg['gamma']}; Adam lr {dqn_cfg['learning_rate']}; batch {dqn_cfg['batch_size']}; replay buffer {dqn_cfg['buffer_size']:,}; target network copied every {dqn_cfg['target_update_steps']} steps; validation every {dqn_cfg['eval_every']} episodes",
+         f"network {' - '.join(str(n) for n in first_dqn['network_sizes'])}; inputs: {d.dqn['input_features']}"],
+    ]
+    audit = d.env["audit"]
+    audit_text = ", ".join(f"{name.replace('_', ' ')}: {'pass' if item['passed'] else 'FAIL'}" for name, item in audit.items())
+    return (
+        f"**Seed protocol** (disjoint seed sets; demand depends on the seed only, so policies are compared on identical demand)\n\n{md_table(['Set', 'Seeds', 'Episodes', 'Used for'], seed_rows)}\n\n"
+        f"**Baselines** are tuned per product on the train seeds ({d.baselines['protocol']['tuning_objective']}).\n\n"
+        f"{md_table(['Product', 'Constant order level', 'Base-stock S', '(s, S): s', '(s, S): S'], tuned_rows)}\n\n"
+        f"**RL agents** are trained on the train seeds only and selected on the validation seeds.\n\n{md_table(['Agent', 'Training setup', 'Representation'], agent_rows)}\n\n"
+        f"**Environment audit:** {audit_text}."
+    )
+
+
+def block_results(d: Data) -> str:
+    average = d.comparison[d.comparison["product"] == "average_over_products"].set_index("policy")
+    rows = [
+        [d.labels[kind], num(average.loc[kind, "mean_reward"]), num(average.loc[kind, "std_reward"]), num(average.loc[kind, "fill_rate_pct"]),
+         num(average.loc[kind, "stockout_rate_pct"]), num(average.loc[kind, "mean_holding_cost"]), num(average.loc[kind, "mean_on_hand"]), signed(average.loc[kind, "gap_vs_s_S_pct"])]
+        for kind in POLICY_ORDER
+    ]
+    headers = ["Policy", "Mean reward", "Std reward", "Fill rate %", "Stockout rate %", "Mean holding cost", "Mean on-hand", "vs (s, S) %"]
+    per_product = d.comparison[d.comparison["product"] != "average_over_products"].pivot(index="product", columns="policy", values="mean_reward")
+    product_rows = []
+    for product in d.products:
+        best = per_product.loc[product].idxmax()
+        product_rows.append([product] + [(f"**{num(per_product.loc[product, kind])}**" if kind == best else num(per_product.loc[product, kind])) for kind in POLICY_ORDER])
+    return (
+        f"**Average over {d.n_products} products on {d.n_test} held-out test seeds** (equal weight per product; std = standard deviation of the episode reward)\n\n"
+        f"{md_table(headers, rows)}\n\n**Mean test reward per product** (best in bold)\n\n"
+        f"{md_table(['Product'] + [d.labels[kind] for kind in POLICY_ORDER], product_rows)}"
+    )
+
+
+def block_paired(d: Data) -> str:
+    rows = []
+    for product in d.products:
+        for agent in ("q_learning", "dqn"):
+            item = d.rl["paired_difference_vs_s_S"][product][agent]
+            rows.append([product, d.labels[agent], signed(item["mean_difference"]), f"[{num(item['ci95'][0])}, {num(item['ci95'][1])}]", item["verdict"]])
+    return (
+        "Mean reward difference to the tuned (s, S) on the same test seeds, with a 95% confidence interval (mean +/- 1.96 standard errors).\n\n"
+        f"{md_table(['Product', 'Agent', 'Mean difference', '95% CI', 'Verdict'], rows)}\n\n"
+        f"Re-simulating every saved policy reproduced the stored results (largest reward difference {d.rl['reproducibility_check']['max_abs_reward_difference_after_resimulation']:.1e})."
+    )
+
+
+def block_sensitivity(d: Data) -> str:
+    sens = d.sens
+    names = list(sens["scenarios"])
+    scenario_rows = [[f"`{name}`", sens["scenarios"][name]["description"]] for name in names]
+    reward_rows = [[f"`{name}`"] + [num(sens["average_reward"][name][kind]) for kind in SENS_POLICY_ORDER] for name in names]
+    gap_rows = [[f"`{name}`"] + [signed(sens["average_gap_vs_s_S_pct_of_nominal_reward"][name][kind]) for kind in SENS_POLICY_ORDER] for name in names]
+    headers = ["Scenario"] + [SENS_LABELS[kind] for kind in SENS_POLICY_ORDER]
+    verdict_rows = []
+    for name in names:
+        fixed, retuned = sens["paired_verdict_counts_vs_nominal_s_S"][name], sens["paired_verdict_counts_vs_retuned_s_S"][name]
+        row = [f"`{name}`"]
+        for agent in ("q_learning", "dqn"):
+            row.append(f"{fixed[agent]['better']} / {fixed[agent]['worse']} / {fixed[agent]['no significant difference']}")
+        for agent in ("q_learning", "dqn"):
+            row.append(f"{retuned[agent]['better']} / {retuned[agent]['worse']} / {retuned[agent]['no significant difference']}")
+        verdict_rows.append(row)
+    findings = []
+    for agent in ("q_learning", "dqn"):
+        losses = [s for s, c in sens["paired_verdict_counts_vs_nominal_s_S"].items() if c[agent]["worse"] > d.n_products / 2]
+        losses_retuned = [s for s, c in sens["paired_verdict_counts_vs_retuned_s_S"].items() if c[agent]["worse"] > d.n_products / 2]
+        wins_retuned = [s for s, c in sens["paired_verdict_counts_vs_retuned_s_S"].items() if c[agent]["better"] > d.n_products / 2]
+        findings.append(
+            f"- **{d.labels[agent]}:** worse than the nominal (s, S) in most products in {join_names(losses)}; compared with an (s, S) re-tuned for the shift it is better in most products in "
+            f"{len(wins_retuned)} of {len(names)} scenarios and worse in {len(losses_retuned)} ({join_names(losses_retuned)})."
+        )
+    simple_wins = [s for s, kind in sens["best_policy_per_scenario"].items() if kind in ("s_S", "s_S_retuned", "base_stock")]
+    findings.append(f"- **Scenarios where a simple reorder policy has the highest average reward:** {join_names(simple_wins)}.")
+    return (
+        "The agents and the nominal baseline parameters are **not retrained**; they are evaluated on the held-out test seeds in shifted environments. "
+        f"The re-tuned (s, S) baseline is {sens['protocol']['retuned_s_S']}. {sens['protocol']['reward_note'][0].upper() + sens['protocol']['reward_note'][1:]}.\n\n"
+        f"{md_table(['Scenario', 'Shift'], scenario_rows)}\n\n**Average test reward** (mean over products)\n\n{md_table(headers, reward_rows)}\n\n"
+        f"**Reward difference to the nominal (s, S) in the same scenario**, % of its nominal-scenario reward (mean over products; because products differ in scale, this mean of percentages can differ in sign from the difference of the average rewards above)\n\n{md_table(headers, gap_rows)}\n\n"
+        "**Paired verdicts per product** (products where the agent is better / worse / not significantly different)\n\n"
+        f"{md_table(['Scenario', 'Q-learning vs nominal (s, S)', 'DQN vs nominal (s, S)', 'Q-learning vs re-tuned (s, S)', 'DQN vs re-tuned (s, S)'], verdict_rows)}\n\n"
+        + "\n".join(findings)
+    )
+
+
+def block_limitations(d: Data) -> str:
+    visited = [info["states_visited"] / info["n_states"] for info in d.q["per_product"].values()]
+    first_q = next(iter(d.q["per_product"].values()))
+    train_paths = d.env["seeds"]["train"]["count"]
+    horizon = d.params["horizon"]
+    sens = d.sens
+    season = sens["paired_verdict_counts_vs_nominal_s_S"].get("season_shifted")
+    season_text = ""
+    if season:
+        season_text = (
+            f" In the season-shifted stress test the agents are worse than the nominal (s, S) in {season['q_learning']['worse']} (Q-learning) and "
+            f"{season['dqn']['worse']} (DQN) of {d.n_products} products"
+        )
+        if min(season["q_learning"]["worse"], season["dqn"]["worse"]) > d.n_products / 2:
+            season_text += ", which is consistent with agents that exploit the position inside the episode."
+        else:
+            season_text += "."
+    return "\n".join(
+        [
+            f"- **Tabular discretization trade-off:** the Q-table uses {' x '.join(str(n) for n in first_q['state_shape'])} bins ({first_q['n_states']:,} states); bins are as wide as the order step and the season is cut into coarse phases. "
+            f"Only {num(100 * min(visited), 0)}-{num(100 * max(visited), 0)}% of the states were ever visited, so unvisited states default to \"do not order\"; finer bins would need far more data.",
+            "- **Function approximation:** the DQN is a small NumPy network trained once per product with limited tuning; deep-learning frameworks, larger networks and hyper-parameter searches were not explored.",
+            f"- **Single training run:** each agent was trained once per product (one random seed); variability across training seeds is not measured. Agents saw {train_paths} distinct demand paths (the train seeds), re-used many times.",
+            f"- **Finite horizon without salvage value:** episodes last {horizon} weeks and stock left at the end has no value, so agents can learn to run stock down near the end of the episode.{season_text}",
+            "- **Sim-to-real gap:** prices, costs, lead time and capacity are assumptions, demand is Poisson around a smoothed one-year history of each product, and promotions, trends, correlated demand, supplier uncertainty and multi-product constraints are not modelled. The results are simulated comparisons, not measured savings for the original retailer.",
+            "- **Stationary vs non-stationary demand:** training and evaluation use the same seasonal demand profile. The stress tests show how fixed policies behave when demand, lead time or costs shift; a deployed agent would need monitoring and periodic retraining, and a re-tuned simple policy is a strong competitor after a shift.",
+            f"- **Scope of the evidence:** {d.n_products} products, {d.n_test} test episodes each, equal weight per product in the averages; confidence intervals use test-seed variability only.",
+        ]
+    )
+
+
+def build_blocks(d: Data) -> dict[str, str]:
+    return {
+        "overview": block_overview(d),
+        "demand_data": block_demand_data(d),
+        "mdp_parameters": block_mdp_parameters(d),
+        "protocol": block_protocol(d),
+        "results": block_results(d),
+        "paired_tests": block_paired(d),
+        "sensitivity": block_sensitivity(d),
+        "limitations": block_limitations(d),
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Static text
+# --------------------------------------------------------------------------- #
+DISCLAIMER = (
+    "> **Simulated comparisons.** All results come from a simulator with assumed prices, costs and lead time and demand derived from one retailer's weekly history. "
+    "They are not measured savings for the original retailer."
+)
+
+MDP_TEXT = r"""One product, one decision per week, a finite horizon of `T` weeks (episodes end by time-limit truncation).
+
+| Symbol | Meaning |
+| --- | --- |
+| `I_t` | on-hand inventory at the start of week `t` (after arrivals) |
+| `o_{t-1}, ..., o_{t-L+1}` | orders in transit (the pipeline), `L` = lead time in weeks |
+| `IP_t` | inventory position = `I_t` + sum of pipeline orders |
+| `w_t` | week-of-year index (time / seasonality index) |
+| `C` | warehouse capacity |
+| `Delta`, `A` | order step (pack size) and number of discrete order levels |
+| `lambda_w` | Poisson mean demand of week-of-year `w`, derived from the dataset |
+| `p, c, K, h, pi` | unit price, unit purchase cost, fixed cost per order, holding cost per unit-week, penalty per lost unit |
+
+**State** `s_t = (I_t, o_{t-L+1}, ..., o_{t-1}, w_t)`: on-hand inventory, the orders in the pipeline (lead time) and the week-of-year index that carries seasonality and time.
+
+**Action** `a_t in {0, ..., A-1}`: order level. The order quantity is `q_t = min(a_t * Delta, C - IP_t)`, so inventory position never exceeds the capacity.
+
+**Transition dynamics**
+
+````text
+D_t      ~ Poisson(lambda_{w_t})            demand, drawn from the episode seed only (independent of actions)
+sales_t  = min(I_t, D_t)                    lost sales, no backorders
+lost_t   = D_t - sales_t
+I'_t     = I_t - sales_t                    end-of-week stock
+I_{t+1}  = I'_t + o_{t-L+1}                 the order placed L weeks ago is received
+pipeline = (o_{t-L+2}, ..., o_{t-1}, q_t)   the new order enters the pipeline
+w_{t+1}  = (w_t + 1) mod season length
+````
+
+**Reward**
+
+````text
+r_t = p * sales_t                           revenue
+      - (c * q_t + K * 1[q_t > 0])          ordering cost
+      - h * I'_t                            holding cost (end-of-week stock)
+      - pi * lost_t                         stockout / lost-sales penalty
+````
+
+**Objective:** maximise the expected total reward over the horizon. Prices, costs, lead time and capacity are modelling assumptions (they are not dataset fields)."""
+
+QUICK_START = r"""```cmd
+pip install -r task-05-rl-inventory\requirements.txt
+python task-05-rl-inventory\src\data_loader.py
+python task-05-rl-inventory\src\verify_env.py
+python task-05-rl-inventory\src\baselines.py
+python task-05-rl-inventory\src\train_qlearning.py
+python task-05-rl-inventory\src\train_dqn.py
+python task-05-rl-inventory\src\compare_policies.py
+python task-05-rl-inventory\src\visualize.py
+python task-05-rl-inventory\src\sensitivity.py
+python task-05-rl-inventory\src\build_report.py
+````"""
+
+STRUCTURE = r"""```text
+task-05-rl-inventory/
+|-- data/                    # raw dataset (git-ignored)
+|-- models/                  # Q-tables and DQN weights
+|-- reports/
+|   |-- rl_inventory_report.md   # generated report
+|   |-- figures/             # charts
+|   `-- metrics/             # JSON / CSV metrics
+|-- src/
+|   |-- config.py            # paths, dataset settings, seed protocol
+|   |-- utils.py             # logging + JSON helpers
+|   |-- data_loader.py       # UCI weekly data -> demand profiles
+|   |-- env.py               # stochastic inventory environment
+|   |-- verify_env.py        # environment audit
+|   |-- baselines.py         # random, constant, base-stock, (s, S)
+|   |-- rl_common.py         # shared RL helpers
+|   |-- train_qlearning.py   # tabular Q-learning
+|   |-- train_dqn.py         # DQN (NumPy)
+|   |-- compare_policies.py  # unified comparison + paired tests
+|   |-- visualize.py         # figures
+|   |-- sensitivity.py       # stress tests
+|   `-- build_report.py      # this report and README
+|-- requirements.txt
+`-- README.md
+```"""
+
+
+def figure_links(prefix: str) -> str:
+    lines = [f"![{caption}]({prefix}/{name})" for name, caption in FIGURES if (config.FIGURES_DIR / name).exists()]
+    return "\n\n".join(lines) if lines else "_No figures found. Run visualize.py and sensitivity.py first._"
+
+
+def render_readme(blocks: dict[str, str]) -> str:
+    sections = [
+        "# Task 5: Reinforcement Learning for Inventory Replenishment",
+        "![Status](https://img.shields.io/badge/status-complete-brightgreen) ![Dataset](https://img.shields.io/badge/dataset-UCI%20weekly%20sales-blue) ![Use](https://img.shields.io/badge/results-simulated-orange)",
+        DISCLAIMER,
+        "A small stochastic inventory simulator in which an agent chooses weekly replenishment orders. Classical operations-research policies (random, constant, base-stock, (s, S)) are compared with tabular Q-learning and a DQN over repeated held-out episodes, followed by stress tests. The full generated report is in [`reports/rl_inventory_report.md`](reports/rl_inventory_report.md).",
+        "## Summary\n\n" + wrap("overview", blocks["overview"]),
+        "## Demand data\n\n" + wrap("demand_data", blocks["demand_data"]),
+        "## MDP formulation\n\n" + MDP_TEXT + "\n\n**Environment parameters**\n\n" + wrap("mdp_parameters", blocks["mdp_parameters"]),
+        "## Agents and evaluation protocol\n\n" + wrap("protocol", blocks["protocol"]),
+        "## Results on held-out test seeds\n\n" + wrap("results", blocks["results"]) + "\n\n" + "\n\n".join(f"![{c}](reports/figures/{n})" for n, c in FIGURES[:4] if (config.FIGURES_DIR / n).exists()),
+        "## Paired comparison against the tuned (s, S)\n\n" + wrap("paired_tests", blocks["paired_tests"]),
+        "## Sensitivity and stress tests\n\n" + wrap("sensitivity", blocks["sensitivity"]) + "\n\n" + (f"![{FIGURES[4][1]}](reports/figures/{FIGURES[4][0]})" if (config.FIGURES_DIR / FIGURES[4][0]).exists() else ""),
+        "## Limitations\n\n" + wrap("limitations", blocks["limitations"]),
+        "## Quick start\n\n" + QUICK_START,
+        "## Project structure\n\n" + STRUCTURE,
+        DISCLAIMER,
+    ]
+    return "\n\n".join(section.strip() for section in sections) + "\n"
+
+
+def inject_blocks(text: str, blocks: dict[str, str]) -> str | None:
+    """Replace the content between the marker blocks; None if any marker is missing."""
+    for name in BLOCK_NAMES:
+        if begin(name) not in text or end(name) not in text or text.find(end(name)) < text.find(begin(name)):
+            return None
+    for name in BLOCK_NAMES:
+        start, stop = text.find(begin(name)), text.find(end(name))
+        text = text[: start] + wrap(name, blocks[name]) + text[stop + len(end(name)):]
+    return text
+
+
+def render_report(blocks: dict[str, str]) -> str:
+    sections = [
+        "# Report: Reinforcement Learning for Inventory Replenishment",
+        DISCLAIMER,
+        "## Summary\n\n" + blocks["overview"],
+        "## Demand data and product subset\n\n" + blocks["demand_data"],
+        "## MDP design\n\n" + MDP_TEXT + "\n\n**Environment parameters**\n\n" + blocks["mdp_parameters"],
+        "## Agents and evaluation protocol\n\n" + blocks["protocol"],
+        "## Baselines vs RL agents on held-out test seeds\n\n" + blocks["results"] + "\n\n" + "\n\n".join(f"![{c}](figures/{n})" for n, c in FIGURES[:4] if (config.FIGURES_DIR / n).exists()),
+        "## Paired comparison against the tuned (s, S)\n\n" + blocks["paired_tests"],
+        "## Sensitivity and stress tests\n\n" + blocks["sensitivity"] + "\n\n" + (f"![{FIGURES[4][1]}](figures/{FIGURES[4][0]})" if (config.FIGURES_DIR / FIGURES[4][0]).exists() else ""),
+        "## Practical limitations\n\n" + blocks["limitations"],
+        DISCLAIMER,
+    ]
+    return "\n\n".join(section.strip() for section in sections) + "\n"
+
+
+def main() -> None:
+    configure_logging()
+    blocks = build_blocks(Data())
+
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(render_report(blocks), encoding="utf-8")
+    logger.info("Wrote %s", REPORT_PATH)
+
+    existing = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
+    injected = inject_blocks(existing, blocks) if existing else None
+    if injected is not None:
+        README_PATH.write_text(injected, encoding="utf-8")
+        mode = "updated the marker blocks of the existing README"
+    else:
+        README_PATH.write_text(render_readme(blocks), encoding="utf-8")
+        mode = "created the full README from the template"
+    logger.info("README: %s", mode)
+
+    print(f"\nReport: {REPORT_PATH}")
+    print(f"README: {README_PATH} ({mode})")
+
+
+if __name__ == "__main__":
+    main()
