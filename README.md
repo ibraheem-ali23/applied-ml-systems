@@ -5,5 +5,5 @@ End-to-end Machine Learning projects covering Explainability & Fairness Audits, 
 ## Projects Index
 - [x] **Task 04:** Explainability & Fairness Audit (Adult Income) - `./task-04-fairness-audit`
 - [x] **Task 02:** Sales Forecasting (Walmart) - `./task-02-sales-forecasting`
-- [ ] **Task 05:** RL for Inventory Replenishment - `./task-05-rl-inventory`
+- [x] **Task 05:** RL for Inventory Replenishment - `./task-05-rl-inventory`
 - [ ] **Task 03:** Ransomware Address Classification - `./task-03-ransomware-detection`
