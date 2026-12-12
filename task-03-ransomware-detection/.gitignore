@@ -1,0 +1,16 @@
+# Raw and processed data are never committed (BitcoinHeistData.csv is ~225 MB)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.zip
+*.parquet
+*.pkl
+
+# Trained models are reproducible by re-running the training scripts
+models/*
+!models/.gitkeep
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
