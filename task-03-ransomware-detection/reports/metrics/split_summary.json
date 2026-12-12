@@ -1,0 +1,246 @@
+{
+  "split_strategy": "positive_quantile",
+  "target_positive_fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "cutoffs_inclusive": {
+    "train_end": "2016-05-31",
+    "val_end": "2016-10-04"
+  },
+  "cutoff_note": "Cutoff dates are chosen from the cumulative count of labelled ransomware over time so every split contains positives. Rows are assigned by date only and never shuffled; no model statistic is fitted at this stage.",
+  "rows_loaded": 2916697,
+  "labeled_window_trim": {
+    "enabled": true,
+    "window": [
+      "2011-09-03",
+      "2018-09-30"
+    ],
+    "rows_dropped": 292284,
+    "ransomware_rows_dropped": 0,
+    "rows_kept": 2624413
+  },
+  "splits": {
+    "train": {
+      "n_rows": 1761009,
+      "n_ransomware": 29009,
+      "n_white": 1732000,
+      "positive_rate": 0.016472942500577795,
+      "imbalance_ratio_white_per_ransomware": 59.70560860422628,
+      "date_range": [
+        "2011-09-03",
+        "2016-05-31"
+      ],
+      "n_days": 1732,
+      "years": [
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016
+      ],
+      "n_unique_addresses": 1559975,
+      "n_ransomware_labels": 16,
+      "n_ransomware_families": 16
+    },
+    "val": {
+      "n_rows": 132240,
+      "n_ransomware": 6240,
+      "n_white": 126000,
+      "positive_rate": 0.047186932849364795,
+      "imbalance_ratio_white_per_ransomware": 20.192307692307693,
+      "date_range": [
+        "2016-06-01",
+        "2016-10-04"
+      ],
+      "n_days": 126,
+      "years": [
+        2016
+      ],
+      "n_unique_addresses": 128483,
+      "n_ransomware_labels": 13,
+      "n_ransomware_families": 13
+    },
+    "test": {
+      "n_rows": 731164,
+      "n_ransomware": 6164,
+      "n_white": 725000,
+      "positive_rate": 0.008430393181283542,
+      "imbalance_ratio_white_per_ransomware": 117.61842959117456,
+      "date_range": [
+        "2016-10-05",
+        "2018-09-30"
+      ],
+      "n_days": 725,
+      "years": [
+        2016,
+        2017,
+        2018
+      ],
+      "n_unique_addresses": 708218,
+      "n_ransomware_labels": 20,
+      "n_ransomware_families": 20
+    }
+  },
+  "leakage_checks": {
+    "train_max_date_before_val_min_date": true,
+    "val_max_date_before_test_min_date": true,
+    "row_indices_disjoint": true,
+    "rows_cover_dataset": true,
+    "no_identifier_or_time_in_features": true,
+    "train_has_min_positives": true,
+    "val_has_min_positives": true,
+    "test_has_min_positives": true
+  },
+  "address_overlap": {
+    "unique_addresses": {
+      "train": 1559975,
+      "val": 128483,
+      "test": 708218
+    },
+    "shared_addresses": {
+      "train_val": 3413,
+      "train_test": 2791,
+      "val_test": 2462,
+      "all_three": 920
+    },
+    "shared_ransomware_addresses": {
+      "train_val": 186,
+      "train_test": 2,
+      "val_test": 10
+    },
+    "val_rows_with_address_seen_in_train": 4620,
+    "val_rows_with_unseen_address": 127620,
+    "val_ransomware_rows_seen_in_train": 311,
+    "val_ransomware_rows_unseen_address": 5929,
+    "val_share_rows_seen_in_train": 0.034936479128856626,
+    "test_rows_with_address_seen_in_train": 5372,
+    "test_rows_with_unseen_address": 725792,
+    "test_ransomware_rows_seen_in_train": 13,
+    "test_ransomware_rows_unseen_address": 6151,
+    "test_share_rows_seen_in_train": 0.007347188865972613
+  },
+  "family_overlap": {
+    "train_labels": [
+      "montrealCryptXXX",
+      "montrealCryptoLocker",
+      "montrealCryptoTorLocker2015",
+      "montrealDMALocker",
+      "montrealEDA2",
+      "montrealGlobeImposter",
+      "montrealJigSaw",
+      "montrealNoobCrypt",
+      "montrealRazy",
+      "montrealSamSam",
+      "montrealXTPLocker",
+      "paduaCryptoWall",
+      "paduaJigsaw",
+      "paduaKeRanger",
+      "princetonCerber",
+      "princetonLocky"
+    ],
+    "val": {
+      "labels": [
+        "montrealAPT",
+        "montrealCryptXXX",
+        "montrealDMALocker",
+        "montrealDMALockerv3",
+        "montrealGlobe",
+        "montrealGlobev3",
+        "montrealJigSaw",
+        "montrealNoobCrypt",
+        "montrealRazy",
+        "montrealSam",
+        "montrealSamSam",
+        "princetonCerber",
+        "princetonLocky"
+      ],
+      "unseen_labels": {
+        "montrealDMALockerv3": 80,
+        "montrealAPT": 4,
+        "montrealGlobe": 3,
+        "montrealGlobev3": 3,
+        "montrealSam": 1
+      },
+      "ransomware_rows_unseen_label": 91,
+      "ransomware_rows_seen_label": 6149
+    },
+    "test": {
+      "labels": [
+        "montrealAPT",
+        "montrealComradeCircle",
+        "montrealCryptConsole",
+        "montrealCryptXXX",
+        "montrealDMALockerv3",
+        "montrealEDA2",
+        "montrealFlyper",
+        "montrealGlobe",
+        "montrealGlobeImposter",
+        "montrealGlobev3",
+        "montrealJigSaw",
+        "montrealRazy",
+        "montrealSamSam",
+        "montrealVenusLocker",
+        "montrealWannaCry",
+        "montrealXLocker",
+        "montrealXLockerv5.0",
+        "montrealXTPLocker",
+        "princetonCerber",
+        "princetonLocky"
+      ],
+      "unseen_labels": {
+        "montrealDMALockerv3": 274,
+        "montrealGlobev3": 31,
+        "montrealGlobe": 29,
+        "montrealWannaCry": 28,
+        "montrealFlyper": 9,
+        "montrealCryptConsole": 7,
+        "montrealVenusLocker": 7,
+        "montrealAPT": 7,
+        "montrealXLockerv5.0": 7,
+        "montrealComradeCircle": 1,
+        "montrealXLocker": 1
+      },
+      "ransomware_rows_unseen_label": 401,
+      "ransomware_rows_seen_label": 5763
+    }
+  },
+  "features": {
+    "model_features": [
+      "log_length",
+      "log_weight",
+      "log_count",
+      "log_looped",
+      "log_neighbors",
+      "log_income",
+      "weight_per_count",
+      "looped_ratio",
+      "log_income_per_neighbor",
+      "log_neighbors_per_count",
+      "is_looped",
+      "is_single_count",
+      "is_zero_length"
+    ],
+    "n_model_features": 13,
+    "excluded_columns": [
+      "address_id",
+      "year",
+      "day",
+      "date",
+      "label",
+      "family_source",
+      "family",
+      "is_ransomware",
+      "seen_in_train",
+      "family_seen_in_train"
+    ],
+    "note": "Features are row-wise log1p / ratio / flag transforms of the six graph features. year, day and date are excluded so the model cannot learn the time-varying base rate as a shortcut."
+  },
+  "memory_mb": {
+    "train": 191.5,
+    "val": 14.4,
+    "test": 79.5
+  }
+}

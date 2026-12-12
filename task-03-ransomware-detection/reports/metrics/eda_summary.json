@@ -1,0 +1,100 @@
+{
+  "data_used": "train split only",
+  "n_rows": 1761009,
+  "n_ransomware": 29009,
+  "positive_rate": 0.016472942500577795,
+  "date_range": [
+    "2011-09-03",
+    "2016-05-31"
+  ],
+  "top_univariate_features": [
+    {
+      "feature": "log_weight",
+      "roc_auc": 0.6048768666560995,
+      "pr_auc": 0.024375485273362106
+    },
+    {
+      "feature": "weight_per_count",
+      "roc_auc": 0.561267027814574,
+      "pr_auc": 0.01876968134912112
+    },
+    {
+      "feature": "log_income",
+      "roc_auc": 0.5568319058344321,
+      "pr_auc": 0.018309605369948242
+    },
+    {
+      "feature": "log_income_per_neighbor",
+      "roc_auc": 0.5506821895562076,
+      "pr_auc": 0.017284438197511326
+    },
+    {
+      "feature": "log_neighbors",
+      "roc_auc": 0.538407364219291,
+      "pr_auc": 0.019319043615499215
+    }
+  ],
+  "weakest_univariate_features": [
+    {
+      "feature": "log_count",
+      "roc_auc": 0.5113836546466388
+    },
+    {
+      "feature": "is_single_count",
+      "roc_auc": 0.5040828742565122
+    },
+    {
+      "feature": "log_neighbors_per_count",
+      "roc_auc": 0.5037939358550587
+    }
+  ],
+  "median_raw_by_class": {
+    "count": {
+      "ransomware": 1.0,
+      "white": 1.0
+    },
+    "income": {
+      "ransomware": 183000000.0,
+      "white": 219000000.0
+    },
+    "length": {
+      "ransomware": 6.0,
+      "white": 8.0
+    },
+    "looped": {
+      "ransomware": 0.0,
+      "white": 0.0
+    },
+    "neighbors": {
+      "ransomware": 2.0,
+      "white": 2.0
+    },
+    "weight": {
+      "ransomware": 0.5,
+      "white": 0.25
+    }
+  },
+  "max_abs_skew_raw": 219.5641752706175,
+  "max_abs_skew_log1p": 4.6630957045213375,
+  "highly_correlated_pairs_abs_ge_0_9": [
+    {
+      "pair": [
+        "log_income",
+        "log_income_per_neighbor"
+      ],
+      "corr": 0.966288795154357
+    },
+    {
+      "pair": [
+        "looped_ratio",
+        "is_looped"
+      ],
+      "corr": 0.9379319928465218
+    }
+  ],
+  "monthly_positive_rate_range": [
+    0.00026659557451346307,
+    0.10163155301822818
+  ],
+  "n_train_ransomware_labels": 16
+}
