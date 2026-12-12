@@ -97,12 +97,52 @@ RATIO_FEATURES = [
 FLAG_FEATURES = ["is_looped", "is_single_count", "is_zero_length"]
 MODEL_FEATURES = LOG_FEATURES + RATIO_FEATURES + FLAG_FEATURES
 
+# Per-model validation / test scores (row order matches the split pickles; git-ignored)
+SCORES_PATHS = {
+    "val": DATA_PROCESSED_DIR / "scores_val.parquet",
+    "test": DATA_PROCESSED_DIR / "scores_test.parquet",
+}
+
 # --------------------------------------------------------------------------- #
-# Evaluation settings (used from Commit 4 on)
+# Evaluation settings
 # --------------------------------------------------------------------------- #
 RANDOM_SEED = 42
 FPR_TARGETS = (0.01, 0.05)
-TOP_K_ALERTS = (100, 500, 1000, 5000)
+TOP_K_ALERTS = (100, 500, 1000, 5000)        # analyst budget over the whole test period
+DAILY_ALERT_BUDGETS = (10, 25, 50)            # analyst budget per calendar day
+PRIMARY_METRIC = "pr_auc"                     # model selection metric (validation only)
+
+# Day-block bootstrap of test metrics (days are resampled, preserving within-day correlation)
+BOOTSTRAP_REPS = 200
+
+# --------------------------------------------------------------------------- #
+# Model search spaces (every candidate is scored on validation only)
+# --------------------------------------------------------------------------- #
+LOGREG_C_GRID = (0.01, 0.1, 1.0, 10.0)
+LOGREG_MAX_ITER = 2000
+
+HGB_PARAM_GRID = [
+    {"learning_rate": 0.1, "max_leaf_nodes": 31, "min_samples_leaf": 200, "max_iter": 300},
+    {"learning_rate": 0.1, "max_leaf_nodes": 63, "min_samples_leaf": 500, "max_iter": 300},
+    {"learning_rate": 0.05, "max_leaf_nodes": 63, "min_samples_leaf": 200, "max_iter": 500},
+    {"learning_rate": 0.05, "max_leaf_nodes": 127, "min_samples_leaf": 1000, "max_iter": 500},
+]
+# Weight on the positive class relative to "balanced" (1.0 = fully balanced, smaller = milder)
+HGB_POS_WEIGHT_SCALES = (1.0, 0.1)
+
+LGBM_PARAM_GRID = [
+    {"learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 200, "feature_fraction": 0.9},
+    {"learning_rate": 0.05, "num_leaves": 63, "min_child_samples": 500, "feature_fraction": 0.8},
+    {"learning_rate": 0.03, "num_leaves": 127, "min_child_samples": 1000, "feature_fraction": 0.8},
+]
+LGBM_POS_WEIGHT_SCALES = (1.0, 0.1)
+LGBM_MAX_ROUNDS = 2000
+LGBM_EARLY_STOPPING = 100          # monitored on the validation split
+N_JOBS = -1
+
+# Permutation importance of the selected model, on a validation subsample
+PERMUTATION_SAMPLE = 200_000
+PERMUTATION_REPEATS = 3
 
 if __name__ == "__main__":
     print(f"TASK_DIR: {TASK_DIR}")

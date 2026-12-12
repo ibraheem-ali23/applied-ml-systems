@@ -1,0 +1,22 @@
+{
+  "dummy_prior": {
+    "max_f1": 0.016472942500577795,
+    "fpr_1pct_fpr": Infinity,
+    "fpr_5pct_fpr": Infinity
+  },
+  "logreg_balanced": {
+    "max_f1": 0.4602410541078376,
+    "fpr_1pct_fpr": 0.922474389541365,
+    "fpr_5pct_fpr": 0.7550829125591119
+  },
+  "hgb_weighted": {
+    "max_f1": 0.34893234494264436,
+    "fpr_1pct_fpr": 0.5463444843895887,
+    "fpr_5pct_fpr": 0.29063523269781244
+  },
+  "lgbm_weighted": {
+    "max_f1": 0.8176621405838694,
+    "fpr_1pct_fpr": 0.8453360398563722,
+    "fpr_5pct_fpr": 0.7450969151927439
+  }
+}
