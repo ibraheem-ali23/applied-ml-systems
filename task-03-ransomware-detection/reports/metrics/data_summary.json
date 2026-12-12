@@ -1,0 +1,120 @@
+{
+  "dataset": {
+    "source": "https://archive.ics.uci.edu/dataset/526/bitcoinheistransomwareaddressdataset",
+    "file": "BitcoinHeistData.csv",
+    "file_size_mb": 225.0
+  },
+  "memory_mb": {
+    "raw_loaded": 333.7,
+    "clean": 144.6
+  },
+  "n_rows": 2916697,
+  "n_ransomware": 41413,
+  "n_white": 2875284,
+  "positive_rate": 0.014198595191752863,
+  "imbalance_ratio_white_per_ransomware": 69.42950281312632,
+  "year_range": [
+    2011,
+    2018
+  ],
+  "date_range": [
+    "2011-01-01",
+    "2018-11-26"
+  ],
+  "n_ransomware_labels": 28,
+  "n_ransomware_families": 28,
+  "ransomware_by_study": {
+    "princeton": 15848,
+    "montreal": 13163,
+    "padua": 12402
+  },
+  "years_without_ransomware": [],
+  "validation": {
+    "missing_values": {
+      "address": 0,
+      "year": 0,
+      "day": 0,
+      "length": 0,
+      "weight": 0,
+      "count": 0,
+      "looped": 0,
+      "neighbors": 0,
+      "income": 0,
+      "label": 0
+    },
+    "negative_values": {
+      "length": 0,
+      "weight": 0,
+      "count": 0,
+      "looped": 0,
+      "neighbors": 0,
+      "income": 0
+    },
+    "invalid_dates": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_address_year_day_keys": 0,
+    "addresses_with_conflicting_labels": 0,
+    "value_ranges": {
+      "year": {
+        "min": 2011,
+        "max": 2018
+      },
+      "day": {
+        "min": 1,
+        "max": 365
+      },
+      "length": {
+        "min": 0,
+        "max": 144
+      },
+      "weight": {
+        "min": 3.60646866835999e-94,
+        "max": 1943.7487933134
+      },
+      "count": {
+        "min": 1,
+        "max": 14497
+      },
+      "looped": {
+        "min": 0,
+        "max": 14496
+      },
+      "neighbors": {
+        "min": 1,
+        "max": 12920
+      },
+      "income": {
+        "min": 30000000,
+        "max": 49964398238996
+      }
+    }
+  },
+  "cleaning": {
+    "rows_before_dedup": 2916697,
+    "exact_duplicates_dropped": 0,
+    "rows_after_dedup": 2916697,
+    "unique_addresses": 2631095,
+    "address_hash_collisions": 0,
+    "ransomware_labels_without_study_prefix": 0
+  },
+  "daily_audit": {
+    "n_days": 2885,
+    "rows_per_day": {
+      "min": 384,
+      "median": 1003.0,
+      "max": 1308
+    },
+    "n_days_with_ransomware": 1989,
+    "ransomware_per_positive_day": {
+      "min": 1,
+      "median": 9.0,
+      "max": 308
+    },
+    "first_ransomware_date": "2011-09-03",
+    "last_ransomware_date": "2018-09-30"
+  },
+  "notes": [
+    "label is kept for post-hoc error analysis only and is never used as a feature.",
+    "The UCI page states white addresses are capped at 1,000 per day and are not all verified as unrelated to ransomware (label noise in the negative class)."
+  ]
+}
