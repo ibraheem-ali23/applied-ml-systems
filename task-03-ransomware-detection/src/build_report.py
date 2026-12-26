@@ -598,6 +598,29 @@ def build_report(a: dict) -> str:
     return "\n".join(lines)
 
 
+def headline(a: dict) -> str:
+    """Plain-language summary of the main result, placed before the README table."""
+    selected = a["selection"]["selected_model"]
+    comp = a["comparison"].set_index(["model", "split"])
+    val, test = comp.loc[(selected, "val")], comp.loc[(selected, "test")]
+    base = comp.loc[("dummy_prior", "test"), "pr_auc"]
+    top = a["per_family"].sort_values("n_rows", ascending=False).iloc[0]
+    share = top["n_rows"] / a["per_family"]["n_rows"].sum()
+    return (
+        f"**In short:** the selected model looks useful on validation (PR-AUC {num(val['pr_auc'])}) but not on the later "
+        f"test period (PR-AUC {num(test['pr_auc'])}, {test['pr_auc'] / base:.1f} times the base rate). The data changed over "
+        "time: labelled ransomware almost disappears during the test period, and one family, "
+        f"`{top['label']}`, makes up {pct(share)} of the test ransomware rows while the model flags only "
+        f"{pct(top['recall_max_f1'])} of them (threshold chosen on validation). A chronological split makes this drop "
+        "visible; a random split would mix the two periods. In this form the model is not ready for real use."
+    )
+
+
+def readme_figure(filename: str) -> str:
+    """Markdown image with the caption used in the report."""
+    return f"![{dict(FIGURES)[filename]}](reports/figures/{filename})"
+
+
 def build_readme(a: dict) -> str:
     d, sp, sel = a["data"], a["split"], a["selection"]
     selected = sel["selected_model"]
@@ -625,15 +648,34 @@ def build_readme(a: dict) -> str:
         "",
         "## Results at a glance",
         "",
+        headline(a),
+        "",
         f"Test period {sp['splits']['test']['date_range'][0]} → {sp['splits']['test']['date_range'][1]}, "
         f"{intc(sp['splits']['test']['n_rows'])} rows, positive rate "
         f"{pct(sp['splits']['test']['positive_rate'], 2)}. Thresholds and model choice use validation only.",
         "",
         summary,
         "",
-        *[f"- {f}" for f in key_findings(a)],
+        "**How the data and the scores change over time.** Top: monthly share of ransomware rows. Bottom: monthly "
+        "PR-AUC on validation and test.",
         "",
-        "![Precision-recall curves](reports/figures/pr_curves.png)",
+        readme_figure("temporal_drift.png"),
+        "",
+        "**Which families the model finds.** Share of each family's test rows that the model flags. Families in bold "
+        "never appear in the training data.",
+        "",
+        readme_figure("family_recall.png"),
+        "",
+        "**Ranking quality on validation and test.**",
+        "",
+        readme_figure("pr_curves.png"),
+        "",
+        "The ROC, feature-importance and alert-budget figures are in the "
+        "[full report](reports/ransomware_report.md).",
+        "",
+        "### Detailed findings",
+        "",
+        *[f"- {f}" for f in key_findings(a)],
         "",
         "## Changes after the technical review",
         "",
@@ -652,12 +694,12 @@ def build_readme(a: dict) -> str:
         "",
         "Automatic download (~110 MB zip), from the repo root:",
         "",
-        "```",
-        "python task-03-ransomware-detection\\src\\data_loader.py --download",
+        "```bash",
+        "python task-03-ransomware-detection/src/data_loader.py --download",
         "```",
         "",
         "Or download the zip manually from the UCI page and extract `BitcoinHeistData.csv` into "
-        "`task-03-ransomware-detection\\data\\raw\\`. Raw and processed data are git-ignored.",
+        "`task-03-ransomware-detection/data/raw/`. Raw and processed data are git-ignored.",
         "",
         "## Methodology",
         "",
@@ -677,16 +719,18 @@ def build_readme(a: dict) -> str:
         "",
         "## How to reproduce",
         "",
-        "```",
-        "pip install -r task-03-ransomware-detection\\requirements.txt",
-        "python task-03-ransomware-detection\\src\\data_loader.py --download",
-        "python task-03-ransomware-detection\\src\\prepare.py",
-        "python task-03-ransomware-detection\\src\\eda.py",
-        "python task-03-ransomware-detection\\src\\train_baseline.py",
-        "python task-03-ransomware-detection\\src\\train_models.py",
-        "python task-03-ransomware-detection\\src\\error_analysis.py",
-        "python task-03-ransomware-detection\\src\\visualize.py",
-        "python task-03-ransomware-detection\\src\\build_report.py",
+        "Tested with Python 3.14 on Windows; the paths use forward slashes, so the same commands should also work on Linux and macOS.",
+        "",
+        "```bash",
+        "pip install -r task-03-ransomware-detection/requirements.txt",
+        "python task-03-ransomware-detection/src/data_loader.py --download",
+        "python task-03-ransomware-detection/src/prepare.py",
+        "python task-03-ransomware-detection/src/eda.py",
+        "python task-03-ransomware-detection/src/train_baseline.py",
+        "python task-03-ransomware-detection/src/train_models.py",
+        "python task-03-ransomware-detection/src/error_analysis.py",
+        "python task-03-ransomware-detection/src/visualize.py",
+        "python task-03-ransomware-detection/src/build_report.py",
         "```",
         "",
         "## Project structure",

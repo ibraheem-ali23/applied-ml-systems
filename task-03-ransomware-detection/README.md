@@ -6,6 +6,8 @@ Full results: [`reports/ransomware_report.md`](reports/ransomware_report.md) (ge
 
 ## Results at a glance
 
+**In short:** the selected model looks useful on validation (PR-AUC 0.303) but not on the later test period (PR-AUC 0.015, 1.7 times the base rate). The data changed over time: labelled ransomware almost disappears during the test period, and one family, `princetonCerber`, makes up 90.0% of the test ransomware rows while the model flags only 0.6% of them (threshold chosen on validation). A chronological split makes this drop visible; a random split would mix the two periods. In this form the model is not ready for real use.
+
 Test period 2016-10-05 → 2018-09-30, 723,325 rows, positive rate 0.84%. Thresholds and model choice use validation only.
 
 | Model | Test PR-AUC | Test ROC-AUC | Test F1 | Recall@1% FPR |
@@ -15,6 +17,22 @@ Test period 2016-10-05 → 2018-09-30, 723,325 rows, positive rate 0.84%. Thresh
 | Dummy (train prior) | 0.008 | 0.500 | 0.017 | 0.000 |
 | Logistic Regression (class-balanced) | 0.008 | 0.521 | 0.022 | 0.002 |
 
+**How the data and the scores change over time.** Top: monthly share of ransomware rows. Bottom: monthly PR-AUC on validation and test.
+
+![Monthly ransomware share and monthly PR-AUC (drift)](reports/figures/temporal_drift.png)
+
+**Which families the model finds.** Share of each family's test rows that the model flags. Families in bold never appear in the training data.
+
+![Test recall per ransomware family, seen vs unseen in train](reports/figures/family_recall.png)
+
+**Ranking quality on validation and test.**
+
+![Precision-recall curves on validation and test](reports/figures/pr_curves.png)
+
+The ROC, feature-importance and alert-budget figures are in the [full report](reports/ransomware_report.md).
+
+### Detailed findings
+
 - **LightGBM (cost-weighted)** was selected on validation PR-AUC (0.303). On the held-out test period it reaches PR-AUC **0.015** (day-block bootstrap 95% CI 0.013–0.017) against a no-skill base rate of 0.008, i.e. 1.7× the base rate; the class-balanced logistic regression reaches 0.008 (no better than the base rate).
 - Test ROC-AUC is 0.686, while at a 1% false-positive rate the selected model recovers 1.7% of test ransomware rows. On a 0.84% base rate, flagging 1% of white rows already produces 1.18 false alerts for every ransomware row that exists, so ROC-AUC alone overstates operational usefulness.
 - Validation → test PR-AUC for the selected model: 0.303 → 0.015 (-95%). The validation-chosen max-F1 threshold yields test precision 0.015 and recall 0.029 (F1 0.019).
@@ -23,8 +41,6 @@ Test period 2016-10-05 → 2018-09-30, 723,325 rows, positive rate 0.84%. Thresh
 - **Label coverage fades inside the test window.** 13 of 24 test months carry fewer than 10 labelled ransomware rows (8 carry none), and the first 6 test months hold 77.2% of all test positives. Monthly test PR-AUC falls from 0.099 in 2016-10 as both the base rate and the family mix move away from the training period; late-period "white" rows are also the least verified.
 - **Alert budgets.** The 100 highest-scored test rows of the selected model contain 0 ransomware rows; at K = 5,000 precision is 1.72% (lift 2.1×) vs 0.84% for random review (random tie-breaking). The most confident alerts are all white rows, so a fixed review queue built from a stale model would be dominated by false positives without periodic retraining.
 - **Address-disjoint evaluation.** No Bitcoin address appears in more than one partition, so every test score is for an address never observed before the test window. 1.1% of the rows in the test window belonged to already-known addresses and are excluded. Adding them back would give PR-AUC 0.0147 instead of 0.0146.
-
-![Precision-recall curves](reports/figures/pr_curves.png)
 
 ## Changes after the technical review
 
@@ -57,11 +73,11 @@ Results under the first protocol (date cut only) → current protocol (address-d
 
 Automatic download (~110 MB zip), from the repo root:
 
-```
-python task-03-ransomware-detection\src\data_loader.py --download
+```bash
+python task-03-ransomware-detection/src/data_loader.py --download
 ```
 
-Or download the zip manually from the UCI page and extract `BitcoinHeistData.csv` into `task-03-ransomware-detection\data\raw\`. Raw and processed data are git-ignored.
+Or download the zip manually from the UCI page and extract `BitcoinHeistData.csv` into `task-03-ransomware-detection/data/raw/`. Raw and processed data are git-ignored.
 
 ## Methodology
 
@@ -75,16 +91,18 @@ Or download the zip manually from the UCI page and extract `BitcoinHeistData.csv
 
 ## How to reproduce
 
-```
-pip install -r task-03-ransomware-detection\requirements.txt
-python task-03-ransomware-detection\src\data_loader.py --download
-python task-03-ransomware-detection\src\prepare.py
-python task-03-ransomware-detection\src\eda.py
-python task-03-ransomware-detection\src\train_baseline.py
-python task-03-ransomware-detection\src\train_models.py
-python task-03-ransomware-detection\src\error_analysis.py
-python task-03-ransomware-detection\src\visualize.py
-python task-03-ransomware-detection\src\build_report.py
+Tested with Python 3.14 on Windows; the paths use forward slashes, so the same commands should also work on Linux and macOS.
+
+```bash
+pip install -r task-03-ransomware-detection/requirements.txt
+python task-03-ransomware-detection/src/data_loader.py --download
+python task-03-ransomware-detection/src/prepare.py
+python task-03-ransomware-detection/src/eda.py
+python task-03-ransomware-detection/src/train_baseline.py
+python task-03-ransomware-detection/src/train_models.py
+python task-03-ransomware-detection/src/error_analysis.py
+python task-03-ransomware-detection/src/visualize.py
+python task-03-ransomware-detection/src/build_report.py
 ```
 
 ## Project structure
