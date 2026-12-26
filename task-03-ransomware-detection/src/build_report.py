@@ -85,9 +85,10 @@ def load_all() -> dict:
         "logreg_search": "logreg_search.csv", "importance": "feature_importance.csv",
         "coefficients": "logreg_coefficients.csv", "ci": "bootstrap_ci.csv",
         "family_groups": "seen_unseen_family.csv", "per_family": "error_by_family.csv",
-        "address": "seen_unseen_address.csv", "topk": "alert_budget_topk.csv",
+        "recurring": "recurring_address_check.csv", "topk": "alert_budget_topk.csv",
         "daily": "alert_budget_daily.csv", "monthly": "monthly_metrics.csv",
         "train_families": "eda_train_family_counts.csv",
+        "date_only": "model_comparison_date_only_split.csv",   # frozen results of the first protocol
     }
     hint = "Run the full pipeline first (see README: How to reproduce)."
     out = {k: load_json(require_file(m / f, hint)) for k, f in files.items()}
@@ -155,10 +156,87 @@ def split_table(a: dict) -> str:
     }))
 
 
-def address_table(a: dict) -> str:
-    d = a["address"]
-    labels = {"all": "All test rows", "address_seen_in_train": "Address seen in train",
-              "address_unseen": "New address"}
+def address_audit_table(a: dict) -> str:
+    """Shared addresses per pair of splits: what the date cut alone gives vs the final partitions."""
+    ov = a["split"]["address_overlap"]
+    pairs = (("train_val", "train ∩ validation"), ("train_test", "train ∩ test"), ("val_test", "validation ∩ test"))
+    before, after = ov["date_only_split"], ov["final_partitions"]
+    return md_table(pd.DataFrame([{
+        "Pair": label,
+        "Shared addresses, date cut only": intc(before["shared_addresses"][key]),
+        "of which ransomware": intc(before["shared_ransomware_addresses"][key]),
+        "Shared addresses, final partitions": f"**{intc(after['shared_addresses'][key])}**",
+    } for key, label in pairs]))
+
+
+def excluded_table(a: dict) -> str:
+    rows = []
+    for window, info in a["split"]["excluded_recurring_rows"]["by_window"].items():
+        rows.append({"Window": {"val": "validation", "test": "test"}[window],
+                     "Rows in window": intc(info["rows_in_window"]), "Rows excluded": intc(info["rows_excluded"]),
+                     "Share": pct(info["share_of_window"], 2),
+                     "Ransomware rows excluded": intc(info["ransomware_rows_excluded"]),
+                     "Addresses excluded": intc(info["addresses_excluded"])})
+    return md_table(pd.DataFrame(rows))
+
+
+def protocol_change_table(a: dict) -> str:
+    """Validation / test metrics of every model under the first protocol and the current one."""
+    keys = ["model", "split"]
+    lo = f"recall_at_{fpr_key(min(config.FPR_TARGETS))}"
+    old, new = a["date_only"].set_index(keys), a["comparison"].set_index(keys)
+    order = a["comparison"][a["comparison"]["split"] == "test"].sort_values("pr_auc", ascending=False)["model"]
+    rows = []
+    for model in order:
+        row = {"Model": name(model)}
+        for split, metric, label in (("val", "pr_auc", "Validation PR-AUC"), ("test", "pr_auc", "Test PR-AUC"),
+                                     ("test", "roc_auc", "Test ROC-AUC"),
+                                     ("test", lo, f"Test recall@{min(config.FPR_TARGETS):.0%} FPR")):
+            row[label] = f"{num(old.loc[(model, split), metric])} → {num(new.loc[(model, split), metric])}"
+        rows.append(row)
+    return md_table(pd.DataFrame(rows))
+
+
+def review_section(a: dict) -> list[str]:
+    """What the external technical review asked for, what changed and what it did to the results."""
+    ov = a["split"]["address_overlap"]
+    excluded = a["split"]["excluded_recurring_rows"]
+    test_info = excluded["by_window"]["test"]
+    shared = ov["date_only_split"]["shared_addresses"]
+    old_sel = a["date_only"].loc[a["date_only"]["selected"], "model"].iloc[0]
+    new_sel = a["selection"]["selected_model"]
+    selection_note = (f"The selected model is still {name(new_sel)}." if old_sel == new_sel else
+                      f"The selected model changed from {name(old_sel)} to {name(new_sel)}.")
+    return [
+        "This task was revised after the technical review of the Elevvo Pathways Program "
+        "(Machine Learning Level 3).",
+        "",
+        "| Finding | Priority | What changed |",
+        "| --- | --- | --- |",
+        f"| The chronological split let the same Bitcoin address appear in more than one partition "
+        f"({intc(shared['train_test'])} addresses shared by train and test). | High | Each address now belongs to "
+        "one partition only, the window in which it is first observed. Its rows in later windows are excluded, so "
+        "the split stays chronological. |",
+        "",
+        "- **Assertions:** `prepare.py` stops before saving if any two partitions share an address, and the "
+        "training scripts repeat that check on the files they load.",
+        f"- **Cost of the change:** {intc(excluded['n_rows'])} rows are excluded, {intc(test_info['rows_excluded'])} of "
+        f"them from the test window ({pct(test_info['share_of_window'], 2)} of it). The train partition is unchanged, "
+        "because the rule removes rows only from the later windows.",
+        "- **Re-run:** the partitions, the model search, the thresholds, the model comparison, the error analysis and "
+        f"the figures were all regenerated. {selection_note}",
+        "",
+        "Results under the first protocol (date cut only) → current protocol (address-disjoint):",
+        "",
+        protocol_change_table(a),
+    ]
+
+
+def recurring_table(a: dict) -> str:
+    d = a["recurring"]
+    labels = {"test_partition": "Test partition (reported result)",
+              "excluded_known_addresses": "Excluded rows of known addresses",
+              "date_only_window": "Both together (date cut only)"}
     return md_table(pd.DataFrame({
         "Group": d["group"].map(labels), "Rows": d["n_rows"].map(intc),
         "Ransomware": d["n_ransomware"].map(intc), "Base rate": d["base_rate"].map(lambda x: pct(x, 2)),
@@ -285,11 +363,11 @@ def key_findings(a: dict) -> list[str]:
     lo = fpr_key(min(config.FPR_TARGETS))
     ci = a["ci"][(a["ci"]["model"] == sel) & (a["ci"]["metric"] == "pr_auc")].iloc[0]
     fam = a["family_groups"].set_index("group")
-    addr = a["address"].set_index("group")
+    recurring = a["recurring"].set_index("group")
     errors = a["errors"]
     findings = [
         f"**{name(sel)}** was selected on validation PR-AUC ({num(val.loc[sel, 'pr_auc'])}). On the "
-        f"untouched test period it reaches PR-AUC **{num(s['pr_auc'])}** (day-block bootstrap 95% CI "
+        f"held-out test period it reaches PR-AUC **{num(s['pr_auc'])}** (day-block bootstrap 95% CI "
         f"{num(ci['ci_low'])}–{num(ci['ci_high'])}) against a no-skill base rate of "
         f"{num(dummy['pr_auc'])}, i.e. {s['pr_auc'] / dummy['pr_auc']:.1f}× the base rate; the class-balanced "
         f"logistic regression reaches {num(lr['pr_auc'])}"
@@ -322,18 +400,12 @@ def key_findings(a: dict) -> list[str]:
         findings.append("Every ransomware family in the test period was already present in train, so the "
                         "family-drift audit has no unseen-family subgroup.")
     findings += drift_findings(a)
-    seen_pr = addr.loc["address_seen_in_train", "pr_auc"]
-    new_pr = addr.loc["address_unseen", "pr_auc"]
-    if pd.notna(seen_pr) and pd.notna(new_pr):
-        findings.append(
-            f"{pct(errors['test_share_rows_address_seen'])} of test rows reuse an address seen in train. "
-            f"PR-AUC is {num(seen_pr)} on reused addresses and {num(new_pr)} on new addresses; address "
-            "identifiers are never model features, so the new-address figure is the estimate for "
-            "never-before-seen wallets.")
-    else:
-        findings.append(
-            f"{pct(errors['test_share_rows_address_seen'])} of test rows reuse an address seen in train, so "
-            "the test result measures generalisation to new addresses.")
+    findings.append(
+        "**Address-disjoint evaluation.** No Bitcoin address appears in more than one partition, so every test "
+        f"score is for an address never observed before the test window. {pct(errors['share_of_test_window_excluded'])} "
+        "of the rows in the test window belonged to already-known addresses and are excluded. Adding them back "
+        f"would give PR-AUC {num(recurring.loc['date_only_window', 'pr_auc'], 4)} instead of "
+        f"{num(recurring.loc['test_partition', 'pr_auc'], 4)}.")
     return findings
 
 
@@ -344,7 +416,6 @@ def build_report(a: dict) -> str:
     d, sp, eda, sel, err = a["data"], a["split"], a["eda"], a["selection"], a["errors"]
     selected = sel["selected_model"]
     trim = sp["labeled_window_trim"]
-    ov = sp["address_overlap"]
     fo = sp["family_overlap"]
     cut = sp["cutoffs_inclusive"]
     top_uni = eda["top_univariate_features"]
@@ -364,6 +435,10 @@ def build_report(a: dict) -> str:
         "## 1. Key findings",
         "",
         *[f"- {f}" for f in key_findings(a)],
+        "",
+        "## Changes after the technical review",
+        "",
+        *review_section(a),
         "",
         "## 2. Data audit",
         "",
@@ -386,27 +461,32 @@ def build_report(a: dict) -> str:
         f"{intc(d['validation']['duplicate_address_year_day_keys'])} duplicate (address, year, day) keys, "
         f"{intc(d['validation']['addresses_with_conflicting_labels'])} addresses with conflicting labels.",
         "",
-        "## 3. Chronological split and leakage audit",
+        "## 3. Chronological, address-disjoint split and leakage audit",
         "",
         f"Strategy `{sp['split_strategy']}`: the timeline is cut where the cumulative ransomware count reaches "
         f"{pct(sp['target_positive_fractions']['train'], 0)} and "
         f"{pct(sp['target_positive_fractions']['train'] + sp['target_positive_fractions']['val'], 0)} of all "
         f"positives (train ends {cut['train_end']}, validation ends {cut['val_end']}). Rows are ordered by the "
-        "calendar date built from `(year, day)` and never shuffled across time. The protocol is fixed in "
-        "`src/config.py` before any model is trained and is not re-cut after test results are seen.",
+        "calendar date built from `(year, day)` and never shuffled across time. The cut dates are the same as in "
+        "the first version of this project. The address rule below was added later, after the technical review, and "
+        "not in response to a model score.",
         "",
         split_table(a),
         "",
         f"Leakage checks: {sum(checks.values())}/{len(checks)} passed "
         f"({', '.join(f'`{k}`' for k, v in checks.items() if v)}).",
         "",
-        "**Address-overlap audit.** Shared addresses train∩val = "
-        f"{intc(ov['shared_addresses']['train_val'])}, train∩test = {intc(ov['shared_addresses']['train_test'])}, "
-        f"val∩test = {intc(ov['shared_addresses']['val_test'])}; shared *ransomware* addresses "
-        f"train∩test = {intc(ov['shared_ransomware_addresses']['train_test'])}. "
-        f"{pct(ov['test_share_rows_seen_in_train'], 2)} of test rows reuse a train address. "
-        "Address identifiers are excluded from the features, and results are broken down by seen / new "
-        "address in §6.",
+        f"**Address groups.** {sp['address_rule']} The rule uses only information available at the time of each "
+        "row. Address identifiers are also excluded from the features.",
+        "",
+        address_audit_table(a),
+        "",
+        "Rows excluded from the later windows:",
+        "",
+        excluded_table(a),
+        "",
+        "The excluded rows are never used to fit, tune or select a model. §6 scores the ones from the test window "
+        "separately.",
         "",
         f"**Family overlap.** Test ransomware rows from labels unseen in train: "
         f"{intc(fo['test']['ransomware_rows_unseen_label'])} "
@@ -471,9 +551,12 @@ def build_report(a: dict) -> str:
         "",
         per_family_table(a),
         "",
-        "### Seen vs new addresses",
+        "### Recurring addresses",
         "",
-        address_table(a),
+        "The reported test result covers new addresses only. For comparison, the selected model also scores the "
+        "test-window rows that were excluded because their address was already in train or validation:",
+        "",
+        recurring_table(a),
         "",
         "### Alert budgets",
         "",
@@ -532,7 +615,8 @@ def build_readme(a: dict) -> str:
         "",
         "Binary classification of Bitcoin addresses as ransomware-related or not, using the UCI "
         "**BitcoinHeist** transaction-graph dataset. The project is built around realistic deployment "
-        "conditions: a strict chronological train / validation / test split, an address-overlap audit, "
+        "conditions: a chronological train / validation / test split in which no Bitcoin address belongs to more than "
+        "one split, "
         "train-only preprocessing and EDA, imbalance-appropriate metrics (PR-AUC first, never accuracy), "
         "validation-only model and threshold selection, and a drift audit on unseen ransomware families.",
         "",
@@ -550,6 +634,10 @@ def build_readme(a: dict) -> str:
         *[f"- {f}" for f in key_findings(a)],
         "",
         "![Precision-recall curves](reports/figures/pr_curves.png)",
+        "",
+        "## Changes after the technical review",
+        "",
+        *review_section(a),
         "",
         "## Dataset",
         "",
@@ -575,16 +663,16 @@ def build_readme(a: dict) -> str:
         "",
         "1. **Audit** (`data_loader.py`): schema, ranges, valid `(year, day)` dates, duplicates, conflicting "
         "labels; addresses replaced by collision-checked 64-bit hashes.",
-        "2. **Chronological split** (`prepare.py`): rows outside the labelled-ransomware window are dropped; "
-        "cut dates are placed at fixed quantiles of the cumulative ransomware count so each split has "
-        "positives; temporal-order, disjointness and feature-leakage assertions; address and family overlap "
-        "audit.",
+        "2. **Chronological, address-disjoint split** (`prepare.py`): rows outside the labelled-ransomware window "
+        "are dropped; cut dates are placed at fixed quantiles of the cumulative ransomware count so each split has "
+        "positives; each address goes to the window of its first observation and its later rows in other windows "
+        "are excluded; assertions on temporal order, pairwise address disjointness and feature leakage.",
         "3. **Train-only EDA** (`eda.py`).",
         "4. **Baselines** (`train_baseline.py`): prior Dummy and class-balanced Logistic Regression.",
         "5. **Boosting** (`train_models.py`): cost-weighted HistGradientBoosting and LightGBM, tuned and "
         "early-stopped on validation; thresholds (max-F1 and fixed-FPR) chosen on validation.",
-        "6. **Error analysis** (`error_analysis.py`): day-block bootstrap CIs, seen vs unseen families and "
-        "addresses, top-K and daily alert budgets, monthly drift.",
+        "6. **Error analysis** (`error_analysis.py`): day-block bootstrap CIs, seen vs unseen families, "
+        "recurring addresses, top-K and daily alert budgets, monthly drift.",
         "7. **Figures and report** (`visualize.py`, `build_report.py`).",
         "",
         "## How to reproduce",
