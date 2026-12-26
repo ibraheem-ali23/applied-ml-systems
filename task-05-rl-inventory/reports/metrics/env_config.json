@@ -435,7 +435,8 @@
       "details": {
         "steps_checked": 780,
         "violations": 0,
-        "max_reward_error": 0.0
+        "max_reward_error": 0.0,
+        "max_cost_decomposition_error": 5.684341886080802e-14
       }
     },
     "seed_determinism": {

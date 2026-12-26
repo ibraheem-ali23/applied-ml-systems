@@ -1,6 +1,6 @@
-policy,product,parameters,n_episodes,mean_reward,std_reward,se_reward,fill_rate_pct,stockout_rate_pct,mean_holding_cost,mean_on_hand,mean_ordering_cost,mean_orders_per_episode,mean_lost_units
-q_learning,P322,best_episode=17000,200,347.715,40.2216,2.8441,91.3228,11.4231,79.75,7.6683,1279.59,24.135,16.965
-q_learning,P431,best_episode=20000,200,721.962,68.5141,4.8447,93.4173,9.5385,127.733,12.282,2059.93,30.355,21.275
-q_learning,P166,best_episode=20000,200,1386.254,116.1856,8.2156,97.6175,4.0673,207.171,19.9203,3267.22,34.375,12.035
-q_learning,P486,best_episode=10000,200,2714.08,149.8991,10.5995,94.429,7.3654,391.895,37.6822,5656.34,37.22,52.845
-q_learning,P133,best_episode=19000,200,5806.909,242.7208,17.163,98.0351,2.6923,733.136,70.4938,10831.89,39.99,35.055
+policy,product,parameters,n_episodes,mean_reward,std_reward,se_reward,fill_rate_pct,stockout_rate_pct,mean_holding_cost,mean_on_hand,mean_ordering_cost,mean_orders_per_episode,mean_lost_units,mean_revenue,mean_total_cost,std_total_cost,se_total_cost,mean_purchase_cost,mean_fixed_order_cost,mean_shortage_cost,mean_end_stock_units
+q_learning,P322,best_episode=17000,200,347.715,40.2216,2.8441,91.3228,11.4231,79.75,7.6683,1279.59,24.135,16.965,1757.95,1410.235,80.4647,5.6897,1038.24,241.35,50.895,1.245
+q_learning,P431,best_episode=20000,200,721.962,68.5141,4.8447,93.4173,9.5385,127.733,12.282,2059.93,30.355,21.275,2973.45,2251.488,99.6266,7.0447,1756.38,303.55,63.825,1.385
+q_learning,P166,best_episode=20000,200,1386.254,116.1856,8.2156,97.6175,4.0673,207.171,19.9203,3267.22,34.375,12.035,4896.75,3510.496,132.4341,9.3645,2923.47,343.75,36.105,7.57
+q_learning,P486,best_episode=10000,200,2714.08,149.8991,10.5995,94.429,7.3654,391.895,37.6822,5656.34,37.22,52.845,8920.85,6206.77,212.1149,14.9988,5284.14,372.2,158.535,6.605
+q_learning,P133,best_episode=19000,200,5806.909,242.7208,17.163,98.0351,2.6923,733.136,70.4938,10831.89,39.99,35.055,17477.1,11670.191,236.4514,16.7196,10431.99,399.9,105.165,24.955

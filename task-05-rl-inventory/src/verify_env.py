@@ -74,7 +74,7 @@ def check_conservation(envs: list[InventoryEnv]) -> dict:
 
 
 def check_bounds(envs: list[InventoryEnv]) -> dict:
-    violations, max_reward_error, steps = 0, 0.0, 0
+    violations, max_reward_error, max_cost_error, steps = 0, 0.0, 0.0, 0
     for env in envs:
         cfg = env.cfg
         for seed in AUDIT_SEEDS:
@@ -91,6 +91,8 @@ def check_bounds(envs: list[InventoryEnv]) -> dict:
                     - cfg.shortage_penalty * info["lost_sales"]
                 )
                 max_reward_error = max(max_reward_error, abs(recomputed - reward))
+                components = info["purchase_cost"] + info["fixed_order_cost"] + info["holding_cost"] + info["shortage_cost"]
+                max_cost_error = max(max_cost_error, abs(components - info["total_cost"]), abs(info["revenue"] - info["total_cost"] - reward))
                 ok = (
                     0 <= obs[0] <= env.capacity
                     and env.inventory_position(obs) <= env.capacity
@@ -106,8 +108,8 @@ def check_bounds(envs: list[InventoryEnv]) -> dict:
                 if truncated:
                     break
     return {
-        "passed": violations == 0 and max_reward_error < 1e-9,
-        "details": {"steps_checked": steps, "violations": violations, "max_reward_error": max_reward_error},
+        "passed": violations == 0 and max_reward_error < 1e-9 and max_cost_error < 1e-9,
+        "details": {"steps_checked": steps, "violations": violations, "max_reward_error": max_reward_error, "max_cost_decomposition_error": max_cost_error},
     }
 
 

@@ -18,12 +18,17 @@ def sample_training_seed(rng: np.random.Generator) -> int:
     return int(rng.choice(config.TRAIN_SEEDS))
 
 
+def evaluate_episodes(env: InventoryEnv, policy: Policy, seeds) -> list[dict]:
+    """Run ``policy`` greedily on ``seeds``; returns the accumulated statistics of every episode."""
+    return [{"seed": int(seed), **run_episode(env, policy, seed)} for seed in seeds]
+
+
 def evaluate_policy(env: InventoryEnv, policy: Policy, seeds) -> tuple[dict, np.ndarray]:
     """Run ``policy`` greedily on ``seeds``; returns (summary metrics, per-episode rewards).
 
     Uses exactly the same episode runner and metric definitions as the baselines.
     """
-    episodes = [run_episode(env, policy, seed) for seed in seeds]
+    episodes = evaluate_episodes(env, policy, seeds)
     return summarize(episodes), np.array([episode["reward"] for episode in episodes])
 
 

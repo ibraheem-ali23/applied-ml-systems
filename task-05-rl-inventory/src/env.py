@@ -127,9 +127,12 @@ class InventoryEnv:
         on_hand_end = self._on_hand - sales
 
         revenue = cfg.unit_price * sales
-        ordering_cost = cfg.unit_cost * order + (cfg.fixed_order_cost if order > 0 else 0.0)
+        purchase_cost = cfg.unit_cost * order
+        fixed_order_cost = cfg.fixed_order_cost if order > 0 else 0.0
+        ordering_cost = purchase_cost + fixed_order_cost
         holding_cost = cfg.holding_cost * on_hand_end
         shortage_cost = cfg.shortage_penalty * lost
+        total_cost = ordering_cost + holding_cost + shortage_cost
         reward = revenue - ordering_cost - holding_cost - shortage_cost
 
         queue = self._pipeline + [order]
@@ -153,9 +156,12 @@ class InventoryEnv:
             "received": received,
             "on_hand_end": on_hand_end,
             "revenue": revenue,
+            "purchase_cost": purchase_cost,
+            "fixed_order_cost": fixed_order_cost,
             "ordering_cost": ordering_cost,
             "holding_cost": holding_cost,
             "shortage_cost": shortage_cost,
+            "total_cost": total_cost,
         }
         return self._observation(), float(reward), False, truncated, info
 

@@ -15,7 +15,21 @@
       "q_learning": "Tabular Q-learning",
       "dqn": "DQN"
     },
-    "average_rows": "equal weight per product (rewards of larger products are larger in absolute terms)"
+    "average_rows": "equal weight per product (rewards of larger products are larger in absolute terms)",
+    "cost_definitions": {
+      "purchase_cost": "unit_cost * units ordered",
+      "fixed_order_cost": "fixed_order_cost charged in every week with an order",
+      "ordering_cost": "purchase_cost + fixed_order_cost",
+      "holding_cost": "holding_cost per unit of end-of-week on-hand stock",
+      "shortage_cost": "shortage_penalty per unit of lost sales",
+      "total_cost": "purchase_cost + fixed_order_cost + holding_cost + shortage_cost",
+      "reward": "revenue - total_cost"
+    },
+    "cost_aggregation": [
+      "episode: sum over the weeks of one test episode (policy_episode_costs.csv)",
+      "policy and product: mean over the held-out test episodes (model_comparison.csv)",
+      "average_over_products: unweighted mean of the per-product means"
+    ]
   },
   "average_over_products": {
     "random": {
@@ -29,6 +43,14 @@
       "mean_ordering_cost": 5119.748,
       "mean_orders_per_episode": 45.521,
       "mean_lost_units": 27.315,
+      "mean_revenue": 7208.42,
+      "mean_total_cost": 5584.3452,
+      "std_total_cost": 153.8643,
+      "se_total_cost": 10.8799,
+      "mean_purchase_cost": 4664.538,
+      "mean_fixed_order_cost": 455.21,
+      "mean_shortage_cost": 81.945,
+      "mean_end_stock_units": 70.981,
       "gap_vs_s_S_pct": -37.9463
     },
     "constant": {
@@ -42,6 +64,14 @@
       "mean_ordering_cost": 5066.856,
       "mean_orders_per_episode": 51.231,
       "mean_lost_units": 42.837,
+      "mean_revenue": 7053.2,
+      "mean_total_cost": 5448.345,
+      "std_total_cost": 100.2574,
+      "se_total_cost": 7.0893,
+      "mean_purchase_cost": 4554.546,
+      "mean_fixed_order_cost": 512.31,
+      "mean_shortage_cost": 128.511,
+      "mean_end_stock_units": 68.171,
       "gap_vs_s_S_pct": -40.8891
     },
     "base_stock": {
@@ -55,6 +85,14 @@
       "mean_ordering_cost": 5033.402,
       "mean_orders_per_episode": 48.461,
       "mean_lost_units": 22.918,
+      "mean_revenue": 7252.39,
+      "mean_total_cost": 5276.6556,
+      "std_total_cost": 133.3921,
+      "se_total_cost": 9.4322,
+      "mean_purchase_cost": 4548.792,
+      "mean_fixed_order_cost": 484.61,
+      "mean_shortage_cost": 68.754,
+      "mean_end_stock_units": 47.293,
       "gap_vs_s_S_pct": -23.1167
     },
     "s_S": {
@@ -68,32 +106,56 @@
       "mean_ordering_cost": 4730.952,
       "mean_orders_per_episode": 22.005,
       "mean_lost_units": 31.178,
+      "mean_revenue": 7169.79,
+      "mean_total_cost": 5032.9142,
+      "std_total_cost": 144.7554,
+      "se_total_cost": 10.2358,
+      "mean_purchase_cost": 4510.902,
+      "mean_fixed_order_cost": 220.05,
+      "mean_shortage_cost": 93.534,
+      "mean_end_stock_units": 49.238,
       "gap_vs_s_S_pct": 0.0
     },
     "q_learning": {
       "mean_reward": 2195.384,
-      "std_reward": 123.5082,
+      "std_reward": 123.5083,
       "se_reward": 8.7334,
-      "fill_rate_pct": 94.9643,
+      "fill_rate_pct": 94.9644,
       "stockout_rate_pct": 7.0173,
       "mean_holding_cost": 307.937,
       "mean_on_hand": 29.6093,
       "mean_ordering_cost": 4618.994,
       "mean_orders_per_episode": 33.215,
       "mean_lost_units": 27.635,
+      "mean_revenue": 7205.22,
+      "mean_total_cost": 5009.836,
+      "std_total_cost": 152.2183,
+      "se_total_cost": 10.7635,
+      "mean_purchase_cost": 4286.844,
+      "mean_fixed_order_cost": 332.15,
+      "mean_shortage_cost": 82.905,
+      "mean_end_stock_units": 8.352,
       "gap_vs_s_S_pct": 1.5241
     },
     "dqn": {
       "mean_reward": 2425.6214,
       "std_reward": 91.5685,
       "se_reward": 6.4749,
-      "fill_rate_pct": 95.365,
+      "fill_rate_pct": 95.3651,
       "stockout_rate_pct": 8.2212,
       "mean_holding_cost": 192.7586,
       "mean_on_hand": 18.5345,
       "mean_ordering_cost": 4471.838,
       "mean_orders_per_episode": 24.101,
       "mean_lost_units": 30.104,
+      "mean_revenue": 7180.53,
+      "mean_total_cost": 4754.9086,
+      "std_total_cost": 127.8135,
+      "se_total_cost": 9.0378,
+      "mean_purchase_cost": 4230.828,
+      "mean_fixed_order_cost": 241.01,
+      "mean_shortage_cost": 90.312,
+      "mean_end_stock_units": 1.485,
       "gap_vs_s_S_pct": 17.9665
     }
   },
@@ -104,6 +166,14 @@
     "base_stock",
     "random",
     "constant"
+  ],
+  "ranking_by_average_total_cost": [
+    "dqn",
+    "q_learning",
+    "s_S",
+    "base_stock",
+    "constant",
+    "random"
   ],
   "best_policy_per_product": {
     "P133": "dqn",
@@ -271,12 +341,264 @@
       "no significant difference": 0
     }
   },
+  "paired_total_cost_difference_vs_s_S": {
+    "P322": {
+      "q_learning": {
+        "mean_difference": 9.389,
+        "se": 3.552,
+        "ci95": [
+          2.427,
+          16.351
+        ],
+        "verdict": "higher cost"
+      },
+      "dqn": {
+        "mean_difference": -30.954,
+        "se": 2.607,
+        "ci95": [
+          -36.064,
+          -25.844
+        ],
+        "verdict": "lower cost"
+      }
+    },
+    "P431": {
+      "q_learning": {
+        "mean_difference": -8.175,
+        "se": 4.785,
+        "ci95": [
+          -17.553,
+          1.203
+        ],
+        "verdict": "no significant difference"
+      },
+      "dqn": {
+        "mean_difference": -128.649,
+        "se": 3.416,
+        "ci95": [
+          -135.344,
+          -121.954
+        ],
+        "verdict": "lower cost"
+      }
+    },
+    "P166": {
+      "q_learning": {
+        "mean_difference": 67.838,
+        "se": 6.827,
+        "ci95": [
+          54.458,
+          81.218
+        ],
+        "verdict": "higher cost"
+      },
+      "dqn": {
+        "mean_difference": -184.626,
+        "se": 4.083,
+        "ci95": [
+          -192.629,
+          -176.623
+        ],
+        "verdict": "lower cost"
+      }
+    },
+    "P486": {
+      "q_learning": {
+        "mean_difference": -2.16,
+        "se": 12.161,
+        "ci95": [
+          -25.997,
+          21.677
+        ],
+        "verdict": "no significant difference"
+      },
+      "dqn": {
+        "mean_difference": -278.625,
+        "se": 6.468,
+        "ci95": [
+          -291.303,
+          -265.947
+        ],
+        "verdict": "lower cost"
+      }
+    },
+    "P133": {
+      "q_learning": {
+        "mean_difference": -182.283,
+        "se": 11.236,
+        "ci95": [
+          -204.306,
+          -160.26
+        ],
+        "verdict": "lower cost"
+      },
+      "dqn": {
+        "mean_difference": -767.174,
+        "se": 7.681,
+        "ci95": [
+          -782.23,
+          -752.118
+        ],
+        "verdict": "lower cost"
+      }
+    }
+  },
+  "end_stock_credited_at_purchase_cost": {
+    "definition": "reward + unit_cost * units on hand or in transit at the end of the episode",
+    "average_reward": {
+      "random": 2049.9608,
+      "constant": 2013.881,
+      "base_stock": 2259.4924,
+      "s_S": 2432.3038,
+      "q_learning": 2245.496,
+      "dqn": 2434.5314
+    },
+    "paired_difference_vs_s_S": {
+      "P322": {
+        "q_learning": {
+          "mean_difference": -78.529,
+          "se": 2.738,
+          "ci95": [
+            -83.896,
+            -73.162
+          ],
+          "verdict": "worse"
+        },
+        "dqn": {
+          "mean_difference": 25.224,
+          "se": 2.144,
+          "ci95": [
+            21.022,
+            29.426
+          ],
+          "verdict": "better"
+        }
+      },
+      "P431": {
+        "q_learning": {
+          "mean_difference": -136.185,
+          "se": 4.425,
+          "ci95": [
+            -144.859,
+            -127.511
+          ],
+          "verdict": "worse"
+        },
+        "dqn": {
+          "mean_difference": 17.489,
+          "se": 3.12,
+          "ci95": [
+            11.373,
+            23.605
+          ],
+          "verdict": "better"
+        }
+      },
+      "P166": {
+        "q_learning": {
+          "mean_difference": -125.098,
+          "se": 4.477,
+          "ci95": [
+            -133.873,
+            -116.323
+          ],
+          "verdict": "worse"
+        },
+        "dqn": {
+          "mean_difference": 6.526,
+          "se": 4.191,
+          "ci95": [
+            -1.689,
+            14.741
+          ],
+          "verdict": "no significant difference"
+        }
+      },
+      "P486": {
+        "q_learning": {
+          "mean_difference": -306.88,
+          "se": 10.847,
+          "ci95": [
+            -328.139,
+            -285.621
+          ],
+          "verdict": "worse"
+        },
+        "dqn": {
+          "mean_difference": -19.895,
+          "se": 6.635,
+          "ci95": [
+            -32.9,
+            -6.89
+          ],
+          "verdict": "worse"
+        }
+      },
+      "P133": {
+        "q_learning": {
+          "mean_difference": -287.347,
+          "se": 5.737,
+          "ci95": [
+            -298.592,
+            -276.102
+          ],
+          "verdict": "worse"
+        },
+        "dqn": {
+          "mean_difference": -18.206,
+          "se": 8.624,
+          "ci95": [
+            -35.11,
+            -1.302
+          ],
+          "verdict": "worse"
+        }
+      }
+    },
+    "paired_verdict_counts_vs_s_S": {
+      "q_learning": {
+        "better": 0,
+        "worse": 5,
+        "no significant difference": 0
+      },
+      "dqn": {
+        "better": 2,
+        "worse": 2,
+        "no significant difference": 1
+      }
+    }
+  },
   "reproducibility_check": {
-    "max_abs_reward_difference_after_resimulation": 1.8189894035458565e-12
+    "max_abs_reward_difference_after_resimulation": 1.8189894035458565e-12,
+    "max_abs_difference_per_metric": {
+      "mean_reward": 1.8189894035458565e-12,
+      "std_reward": 4.6696046936745006e-05,
+      "se_reward": 4.968455347054146e-05,
+      "fill_rate_pct": 4.603904719147067e-05,
+      "stockout_rate_pct": 4.6153846154251e-05,
+      "mean_holding_cost": 1.1368683772161603e-13,
+      "mean_on_hand": 4.6153846156471445e-05,
+      "mean_ordering_cost": 0.0,
+      "mean_orders_per_episode": 0.0,
+      "mean_lost_units": 0.0,
+      "mean_revenue": 0.0,
+      "mean_total_cost": 1.8189894035458565e-12,
+      "std_total_cost": 4.656116928458687e-05,
+      "se_total_cost": 4.9702158898767834e-05,
+      "mean_purchase_cost": 0.0,
+      "mean_fixed_order_cost": 0.0,
+      "mean_shortage_cost": 0.0,
+      "mean_end_stock_units": 0.0
+    }
+  },
+  "cost_identity_check": {
+    "episodes_checked": 6000,
+    "max_abs_error": 1.000444171950221e-11
   },
   "notes": [
     "Results are simulated comparisons under assumed prices, costs and lead time; they are not measured savings.",
     "Paired differences use the same demand seeds for both policies; the 95% interval is mean +/- 1.96 standard errors.",
-    "'no significant difference' means the interval contains 0 for that product."
+    "'no significant difference' means the interval contains 0 for that product.",
+    "Total cost leaves out revenue: a policy that orders and sells less also spends less, so a lower total cost is not by itself a better policy."
   ]
 }

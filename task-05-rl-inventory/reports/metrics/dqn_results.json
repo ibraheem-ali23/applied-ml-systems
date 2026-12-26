@@ -45,7 +45,15 @@
         "mean_on_hand": 7.350673076923077,
         "mean_ordering_cost": 1260.7,
         "mean_orders_per_episode": 18.325,
-        "mean_lost_units": 10.915
+        "mean_lost_units": 10.915,
+        "mean_revenue": 1818.45,
+        "mean_total_cost": 1369.8919999999998,
+        "std_total_cost": 70.86048814324876,
+        "se_total_cost": 5.010593168428015,
+        "mean_purchase_cost": 1077.45,
+        "mean_fixed_order_cost": 183.25,
+        "mean_shortage_cost": 32.745,
+        "mean_end_stock_units": 1.73
       }
     },
     "P431": {
@@ -69,7 +77,15 @@
         "mean_on_hand": 10.862403846153846,
         "mean_ordering_cost": 1964.36,
         "mean_orders_per_episode": 18.83,
-        "mean_lost_units": 17.895
+        "mean_lost_units": 17.895,
+        "mean_revenue": 3007.25,
+        "mean_total_cost": 2131.014,
+        "std_total_cost": 92.13390846722629,
+        "se_total_cost": 6.514851145439637,
+        "mean_purchase_cost": 1776.06,
+        "mean_fixed_order_cost": 188.3,
+        "mean_shortage_cost": 53.685,
+        "mean_end_stock_units": 1.285
       }
     },
     "P166": {
@@ -93,7 +109,15 @@
         "mean_on_hand": 16.10115384615385,
         "mean_ordering_cost": 3029.77,
         "mean_orders_per_episode": 19.42,
-        "mean_lost_units": 20.27
+        "mean_lost_units": 20.27,
+        "mean_revenue": 4814.4,
+        "mean_total_cost": 3258.032,
+        "std_total_cost": 108.72287844555736,
+        "se_total_cost": 7.687868461897433,
+        "mean_purchase_cost": 2835.57,
+        "mean_fixed_order_cost": 194.2,
+        "mean_shortage_cost": 60.81,
+        "mean_end_stock_units": 1.155
       }
     },
     "P486": {
@@ -117,7 +141,15 @@
         "mean_on_hand": 21.855288461538457,
         "mean_ordering_cost": 5558.44,
         "mean_orders_per_episode": 28.24,
-        "mean_lost_units": 48.19
+        "mean_lost_units": 48.19,
+        "mean_revenue": 8967.4,
+        "mean_total_cost": 5930.305,
+        "std_total_cost": 159.40765343883072,
+        "se_total_cost": 11.271823271963227,
+        "mean_purchase_cost": 5276.04,
+        "mean_fixed_order_cost": 282.4,
+        "mean_shortage_cost": 144.57,
+        "mean_end_stock_units": 0.6
       }
     },
     "P133": {
@@ -141,9 +173,17 @@
         "mean_on_hand": 36.502884615384616,
         "mean_ordering_cost": 10545.92,
         "mean_orders_per_episode": 35.69,
-        "mean_lost_units": 53.25
+        "mean_lost_units": 53.25,
+        "mean_revenue": 17295.15,
+        "mean_total_cost": 11085.3,
+        "std_total_cost": 207.9426138463839,
+        "se_total_cost": 14.703763234843372,
+        "mean_purchase_cost": 10189.02,
+        "mean_fixed_order_cost": 356.9,
+        "mean_shortage_cost": 159.75,
+        "mean_end_stock_units": 2.655
       }
     }
   },
-  "runtime_seconds": 177.5
+  "runtime_seconds": 399.1
 }

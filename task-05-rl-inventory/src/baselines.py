@@ -17,6 +17,9 @@ Metrics (per episode, then averaged over test episodes)
   * stockout rate  - share of weeks with at least one lost unit (service level = 1 - stockout rate)
   * holding cost   - total holding cost per episode
   * on-hand        - mean end-of-week on-hand inventory
+  * total cost     - purchase + fixed-order + holding + shortage cost per episode (revenue is not
+                     included, so reward = revenue - total cost); every component is reported too
+  * end stock      - units on hand or in transit when the episode ends (paid for but never sold)
 
 Outputs: reports/metrics/baseline_comparison.csv and baseline_results.json
 
@@ -44,6 +47,8 @@ RESULTS_PATH = config.METRICS_DIR / "baseline_results.json"
 POLICY_ORDER = ["random", "constant", "base_stock", "s_S"]
 POLICY_LABELS = {"random": "Random order", "constant": "Constant order", "base_stock": "Base-stock (order-up-to S)", "s_S": "(s, S) policy"}
 RANDOM_POLICY_SEED_OFFSET = 7919
+COST_COMPONENTS = ["purchase_cost", "fixed_order_cost", "holding_cost", "shortage_cost"]  # they add up to total_cost
+MONEY_KEYS = ["revenue", *COST_COMPONENTS, "ordering_cost", "total_cost"]                  # ordering = purchase + fixed order
 
 
 # --------------------------------------------------------------------------- #
@@ -137,7 +142,7 @@ def run_episode(env: InventoryEnv, policy: Policy, seed: int) -> dict:
     policy.reset(seed)
     stats = {
         "reward": 0.0, "demand": 0, "sales": 0, "lost": 0, "stockout_weeks": 0,
-        "holding_cost": 0.0, "ordering_cost": 0.0, "on_hand_sum": 0, "orders": 0, "weeks": 0,
+        "on_hand_sum": 0, "orders": 0, "weeks": 0, **{key: 0.0 for key in MONEY_KEYS},
     }
     while True:
         observation, reward, terminated, truncated, info = env.step(policy.act(observation))
@@ -146,12 +151,13 @@ def run_episode(env: InventoryEnv, policy: Policy, seed: int) -> dict:
         stats["sales"] += info["sales"]
         stats["lost"] += info["lost_sales"]
         stats["stockout_weeks"] += int(info["lost_sales"] > 0)
-        stats["holding_cost"] += info["holding_cost"]
-        stats["ordering_cost"] += info["ordering_cost"]
+        for key in MONEY_KEYS:
+            stats[key] += info[key]
         stats["on_hand_sum"] += info["on_hand_end"]
         stats["orders"] += int(info["order_placed"] > 0)
         stats["weeks"] += 1
         if terminated or truncated:
+            stats["end_stock"] = InventoryEnv.inventory_position(observation)
             return stats
 
 
@@ -164,6 +170,7 @@ def summarize(episodes: list[dict]) -> dict:
     rewards = np.array([e["reward"] for e in episodes])
     fill_rates = np.array([e["sales"] / e["demand"] if e["demand"] else 1.0 for e in episodes])
     stockout_rates = np.array([e["stockout_weeks"] / e["weeks"] for e in episodes])
+    total_costs = np.array([e["total_cost"] for e in episodes])
     return {
         "n_episodes": int(len(episodes)),
         "mean_reward": float(rewards.mean()),
@@ -176,6 +183,14 @@ def summarize(episodes: list[dict]) -> dict:
         "mean_ordering_cost": float(np.mean([e["ordering_cost"] for e in episodes])),
         "mean_orders_per_episode": float(np.mean([e["orders"] for e in episodes])),
         "mean_lost_units": float(np.mean([e["lost"] for e in episodes])),
+        "mean_revenue": float(np.mean([e["revenue"] for e in episodes])),
+        "mean_total_cost": float(total_costs.mean()),
+        "std_total_cost": float(total_costs.std(ddof=1)) if len(total_costs) > 1 else 0.0,
+        "se_total_cost": float(total_costs.std(ddof=1) / np.sqrt(len(total_costs))) if len(total_costs) > 1 else 0.0,
+        "mean_purchase_cost": float(np.mean([e["purchase_cost"] for e in episodes])),
+        "mean_fixed_order_cost": float(np.mean([e["fixed_order_cost"] for e in episodes])),
+        "mean_shortage_cost": float(np.mean([e["shortage_cost"] for e in episodes])),
+        "mean_end_stock_units": float(np.mean([e["end_stock"] for e in episodes])),
     }
 
 
@@ -267,6 +282,9 @@ def main() -> None:
                     "stockout_rate_pct": "share of weeks with at least one lost unit (service level = 100 - stockout rate)",
                     "mean_holding_cost": "holding cost per episode",
                     "mean_on_hand": "mean end-of-week on-hand inventory",
+                    "mean_total_cost": "purchase + fixed-order + holding + shortage cost per episode (reward = revenue - total cost)",
+                    "mean_ordering_cost": "purchase cost + fixed order cost per episode",
+                    "mean_end_stock_units": "units on hand or in transit at the end of the episode",
                 },
             },
             "products": selection["selected"],
