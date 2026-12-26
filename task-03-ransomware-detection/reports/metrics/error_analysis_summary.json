@@ -3,40 +3,68 @@
   "primary_fpr_target": 0.01,
   "bootstrap_reps": 200,
   "selected_test_pr_auc_ci": {
-    "ci_low": 0.013039970093574431,
-    "median": 0.014554510222278513,
-    "ci_high": 0.016967988456742543
+    "ci_low": 0.012980316094193017,
+    "median": 0.014449685753514555,
+    "ci_high": 0.016832522703692614
   },
-  "n_test_families": 20,
+  "n_test_families": 16,
   "n_unseen_test_families": 11,
-  "unseen_family_share_of_test_ransomware": 0.06505515898767035,
+  "unseen_family_share_of_test_ransomware": 0.05148514851485148,
   "family_groups": [
     {
       "group": "seen_family",
-      "n_ransomware": 5763,
-      "n_labels": 9,
-      "pr_auc": 0.013498590466104889,
-      "roc_auc": 0.6854259607364459,
-      "recall_at_1pct_fpr": 0.01353461738677772,
-      "recall_at_5pct_fpr": 0.062120423390595175,
-      "recall_max_f1": 0.022557695644629533,
-      "recall_fpr_1pct_fpr": 0.012667013708138122
+      "n_ransomware": 5748,
+      "n_labels": 5,
+      "pr_auc": 0.013666482661784973,
+      "roc_auc": 0.6866005028204811,
+      "recall_at_1pct_fpr": 0.013395963813500347,
+      "recall_at_5pct_fpr": 0.061934585942936674,
+      "recall_max_f1": 0.022268615170494086,
+      "recall_fpr_1pct_fpr": 0.012700069589422408
     },
     {
       "group": "unseen_family",
-      "n_ransomware": 401,
+      "n_ransomware": 312,
       "n_labels": 11,
-      "pr_auc": 0.0017505512543265155,
-      "roc_auc": 0.678482437010921,
-      "recall_at_1pct_fpr": 0.0798004987531172,
-      "recall_at_5pct_fpr": 0.2169576059850374,
-      "recall_max_f1": 0.14713216957605985,
-      "recall_fpr_1pct_fpr": 0.07481296758104738
+      "pr_auc": 0.0013860643121160943,
+      "roc_auc": 0.6791697320859311,
+      "recall_at_1pct_fpr": 0.08012820512820513,
+      "recall_at_5pct_fpr": 0.21474358974358973,
+      "recall_max_f1": 0.15064102564102563,
+      "recall_fpr_1pct_fpr": 0.07692307692307693
     }
   ],
-  "address_groups": [
+  "recurring_address_check": [
     {
-      "group": "all",
+      "group": "test_partition",
+      "n_rows": 723325,
+      "n_ransomware": 6060,
+      "base_rate": 0.008377976704800746,
+      "pr_auc": 0.014623017678931904,
+      "roc_auc": 0.6862179284856329,
+      "recall_at_1pct_fpr": 0.016831683168316833,
+      "recall_at_5pct_fpr": 0.06980198019801981,
+      "precision_max_f1": 0.014532469689420362,
+      "recall_max_f1": 0.028877887788778877,
+      "f1_max_f1": 0.019334880123743233,
+      "fpr_max_f1": 0.016544791673928045
+    },
+    {
+      "group": "excluded_known_addresses",
+      "n_rows": 7839,
+      "n_ransomware": 104,
+      "base_rate": 0.013266998341625208,
+      "pr_auc": 0.03427764435611041,
+      "roc_auc": 0.5952650290885585,
+      "recall_at_1pct_fpr": 0.07692307692307693,
+      "recall_at_5pct_fpr": 0.18269230769230768,
+      "precision_max_f1": 0.06965174129353234,
+      "recall_max_f1": 0.1346153846153846,
+      "f1_max_f1": 0.0918032786885246,
+      "fpr_max_f1": 0.024175824175824177
+    },
+    {
+      "group": "date_only_window",
       "n_rows": 731164,
       "n_ransomware": 6164,
       "base_rate": 0.008430393181283542,
@@ -48,48 +76,20 @@
       "recall_max_f1": 0.03066190785204413,
       "f1_max_f1": 0.020535665779323083,
       "fpr_max_f1": 0.016626206896551723
-    },
-    {
-      "group": "address_seen_in_train",
-      "n_rows": 5372,
-      "n_ransomware": 13,
-      "base_rate": 0.0024199553239017124,
-      "pr_auc": 0.004697873377380975,
-      "roc_auc": 0.535224711843484,
-      "recall_at_1pct_fpr": 0.0,
-      "recall_at_5pct_fpr": 0.15384615384615385,
-      "precision_max_f1": 0.007692307692307693,
-      "recall_max_f1": 0.07692307692307693,
-      "f1_max_f1": 0.013986013986013988,
-      "fpr_max_f1": 0.02407165515954469
-    },
-    {
-      "group": "address_unseen",
-      "n_rows": 725792,
-      "n_ransomware": 6151,
-      "base_rate": 0.008474879855385566,
-      "pr_auc": 0.014843325043892767,
-      "roc_auc": 0.685817163002334,
-      "recall_at_1pct_fpr": 0.01788327101284344,
-      "recall_at_5pct_fpr": 0.07218338481547716,
-      "precision_max_f1": 0.015520515149013456,
-      "recall_max_f1": 0.030564135912859697,
-      "f1_max_f1": 0.02058694699956198,
-      "fpr_max_f1": 0.01657076236623539
     }
   ],
-  "test_share_rows_address_seen": 0.007347188865972613,
+  "share_of_test_window_excluded": 0.010721260893588852,
   "monthly_test_pr_auc_range": [
-    8.413967185527976e-05,
-    0.09680043934757963
+    4.0931603290900904e-05,
+    0.09899624157183894
   ],
   "monthly_val_pr_auc_range": [
-    0.1565891841873648,
-    0.5251422206720949
+    0.16006077638181593,
+    0.4770816362991033
   ],
   "monthly_test_base_rate_range": [
     0.0,
-    0.04027298901645754
+    0.040691234029983016
   ],
   "topk_selected": [
     {
@@ -113,16 +113,16 @@
       "k": 1000,
       "hits": 2,
       "precision_at_k": 0.002,
-      "recall_at_k": 0.0003244646333549643,
-      "lift_at_k": 0.23723685918234916
+      "recall_at_k": 0.00033003300330033004,
+      "lift_at_k": 0.23872112211221125
     },
     {
       "model": "lgbm_weighted",
       "k": 5000,
-      "hits": 93,
-      "precision_at_k": 0.0186,
-      "recall_at_k": 0.01508760545100584,
-      "lift_at_k": 2.206302790395847
+      "hits": 86,
+      "precision_at_k": 0.0172,
+      "recall_at_k": 0.01419141914191419,
+      "lift_at_k": 2.0530016501650166
     }
   ],
   "daily_budget_selected": [
@@ -131,30 +131,30 @@
       "daily_budget": 10,
       "n_days": 725,
       "n_alerts": 7250,
-      "hits": 104,
-      "precision": 0.014344827586206896,
-      "recall": 0.016872160934458143,
-      "share_of_rows_reviewed": 0.009915696068187164
+      "hits": 100,
+      "precision": 0.013793103448275862,
+      "recall": 0.0165016501650165,
+      "share_of_rows_reviewed": 0.010023156948812775
     },
     {
       "model": "lgbm_weighted",
       "daily_budget": 25,
       "n_days": 725,
       "n_alerts": 18125,
-      "hits": 221,
-      "precision": 0.012193103448275863,
-      "recall": 0.035853341985723555,
-      "share_of_rows_reviewed": 0.02478924017046791
+      "hits": 207,
+      "precision": 0.011420689655172414,
+      "recall": 0.03415841584158416,
+      "share_of_rows_reviewed": 0.025057892372031935
     },
     {
       "model": "lgbm_weighted",
       "daily_budget": 50,
       "n_days": 725,
       "n_alerts": 36250,
-      "hits": 396,
-      "precision": 0.010924137931034483,
-      "recall": 0.06424399740428294,
-      "share_of_rows_reviewed": 0.04957848034093582
+      "hits": 385,
+      "precision": 0.010620689655172414,
+      "recall": 0.06353135313531354,
+      "share_of_rows_reviewed": 0.05011578474406387
     }
   ]
 }

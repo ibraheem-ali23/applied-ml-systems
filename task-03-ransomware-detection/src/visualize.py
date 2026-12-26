@@ -197,7 +197,7 @@ def plot_family_recall(per_family: pd.DataFrame, selected: str) -> None:
     ax.set_xlabel("Share of the family's test rows flagged")
     ax.set_title(f"Test recall per ransomware family ({MODEL_STYLE.get(selected, {}).get('label', selected)}; "
                  "thresholds chosen on validation)", fontsize=11)
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.legend(frameon=False, fontsize=9, loc="center right")
     style_axes(ax)
     save(fig, "family_recall.png")
 

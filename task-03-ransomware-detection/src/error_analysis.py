@@ -4,7 +4,9 @@ Analyses
   1. Uncertainty: day-block bootstrap confidence intervals of test metrics for every model.
   2. Ransomware families: recall per family label, and seen-in-train vs unseen families
      (concept drift: new campaigns appear after the training window).
-  3. Addresses: metrics on test rows whose address already appeared in train vs new addresses.
+  3. Recurring addresses: the test partition holds only addresses never observed before the test
+     window. The rows of already-known addresses that prepare.py removed from that window are
+     scored separately, to show what a date-only split would have reported.
   4. Alert budgets: precision / recall when analysts review only the top-K scored rows over the
      whole test period, and the top-B rows per calendar day.
   5. Temporal drift: monthly base rate and metrics over the validation and test periods.
@@ -12,7 +14,7 @@ Analyses
 All thresholds come from ``reports/metrics/thresholds.json`` (chosen on validation).
 
 Outputs (reports/metrics/)
-  bootstrap_ci.csv, error_by_family.csv, seen_unseen_family.csv, seen_unseen_address.csv,
+  bootstrap_ci.csv, error_by_family.csv, seen_unseen_family.csv, recurring_address_check.csv,
   alert_budget_topk.csv, alert_budget_daily.csv, monthly_metrics.csv, error_analysis_summary.json
 
 Run from the repo root (after train_models.py):
@@ -29,7 +31,10 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 import config
 from metrics import ranking_metrics, recall_at_fpr, threshold_metrics, top_k_metrics
-from utils import configure_logging, load_json, load_scores, load_split, save_csv, save_json, timed
+from train_baseline import xy
+from train_models import load_model, predict
+from utils import (address_disjointness, configure_logging, load_json, load_scores, load_split,
+                   save_csv, save_json, timed)
 
 logger = logging.getLogger(__name__)
 
@@ -118,16 +123,19 @@ def family_analysis(test: pd.DataFrame, s: np.ndarray, thr: dict) -> tuple[pd.Da
 
 
 # --------------------------------------------------------------------------- #
-# 3. Addresses
+# 3. Recurring addresses
 # --------------------------------------------------------------------------- #
-def address_analysis(test: pd.DataFrame, s: np.ndarray, thr: dict) -> pd.DataFrame:
+def recurring_address_check(test: pd.DataFrame, s: np.ndarray, excluded: pd.DataFrame, model: str,
+                            thr: dict) -> pd.DataFrame:
+    """Test partition vs the excluded test-window rows of addresses known from train or validation."""
     y = test[config.TARGET].to_numpy()
-    seen = test["seen_in_train"].to_numpy() == 1
+    x_known, y_known = xy(excluded)
+    s_known = predict(load_model(model), x_known)
+    groups = (("test_partition", y, s), ("excluded_known_addresses", y_known, s_known),
+              ("date_only_window", np.concatenate([y, y_known]), np.concatenate([s, s_known])))
     rows = []
-    for name, mask in (("all", np.ones_like(seen)), ("address_seen_in_train", seen),
-                       ("address_unseen", ~seen)):
-        ys, ss = y[mask], s[mask]
-        row = {"group": name, "n_rows": int(mask.sum()), "n_ransomware": int(ys.sum()),
+    for name, ys, ss in groups:
+        row = {"group": name, "n_rows": len(ys), "n_ransomware": int(ys.sum()),
                "base_rate": float(ys.mean()) if len(ys) else np.nan}
         row.update(safe_ranking(ys, ss))
         op = threshold_metrics(ys, ss, thr["max_f1"])
@@ -196,10 +204,14 @@ def main() -> None:
     thresholds = load_json(config.METRICS_DIR / "thresholds.json")
     selected = selection["selected_model"]
     with timed("Loading data"):
-        cols = ["date", "label", "family_source", "family", config.TARGET, "seen_in_train",
+        cols = ["address_id", "date", "label", "family_source", "family", config.TARGET,
                 "family_seen_in_train"]
         val = load_split(config.VAL_PATH)[cols]
         test = load_split(config.TEST_PATH)[cols]
+        if not all(address_disjointness({"val": val, "test": test}).values()):
+            raise AssertionError("Validation and test share Bitcoin addresses; re-run prepare.py.")
+        excluded = load_split(config.EXCLUDED_PATH)
+        excluded = excluded[excluded["window"] == "test"]
         scores = {"val": load_scores("val", config.SCORES_PATHS),
                   "test": load_scores("test", config.SCORES_PATHS)}
     s_sel = scores["test"][selected].to_numpy()
@@ -209,7 +221,7 @@ def main() -> None:
     with timed("Day-block bootstrap"):
         ci = bootstrap_ci(test, scores["test"], rng)
     per_family, family_groups = family_analysis(test, s_sel, thr_sel)
-    address = address_analysis(test, s_sel, thr_sel)
+    recurring = recurring_address_check(test, s_sel, excluded, selected, thr_sel)
     topk, daily = alert_budgets(test, scores["test"])
     trained = [m for m in scores["test"].columns if m != "dummy_prior"]
     monthly = monthly_metrics({"val": val, "test": test}, scores, trained, thresholds)
@@ -217,7 +229,7 @@ def main() -> None:
     test_months = monthly[(monthly["split"] == "test") & (monthly["model"] == selected)]
     val_months = monthly[(monthly["split"] == "val") & (monthly["model"] == selected)]
     fam = family_groups.set_index("group")
-    addr = address.set_index("group")
+    known = recurring.set_index("group")
     summary = {
         "selected_model": selected,
         "primary_fpr_target": PRIMARY_FPR,
@@ -229,9 +241,9 @@ def main() -> None:
         "unseen_family_share_of_test_ransomware": float(
             fam.loc["unseen_family", "n_ransomware"] / max(fam["n_ransomware"].sum(), 1)),
         "family_groups": family_groups.to_dict(orient="records"),
-        "address_groups": address.to_dict(orient="records"),
-        "test_share_rows_address_seen": float(
-            addr.loc["address_seen_in_train", "n_rows"] / addr.loc["all", "n_rows"]),
+        "recurring_address_check": recurring.to_dict(orient="records"),
+        "share_of_test_window_excluded": float(
+            known.loc["excluded_known_addresses", "n_rows"] / known.loc["date_only_window", "n_rows"]),
         "monthly_test_pr_auc_range": [float(test_months["pr_auc"].min()), float(test_months["pr_auc"].max())],
         "monthly_val_pr_auc_range": [float(val_months["pr_auc"].min()), float(val_months["pr_auc"].max())],
         "monthly_test_base_rate_range": [float(test_months["base_rate"].min()),
@@ -244,7 +256,7 @@ def main() -> None:
     save_csv(ci, out / "bootstrap_ci.csv")
     save_csv(per_family, out / "error_by_family.csv")
     save_csv(family_groups, out / "seen_unseen_family.csv")
-    save_csv(address, out / "seen_unseen_address.csv")
+    save_csv(recurring, out / "recurring_address_check.csv")
     save_csv(topk, out / "alert_budget_topk.csv")
     save_csv(daily, out / "alert_budget_daily.csv")
     save_csv(monthly, out / "monthly_metrics.csv")
@@ -254,7 +266,7 @@ def main() -> None:
     print(f"\n=== Error analysis on test ({selected}) ===")
     print(ci[ci["model"] == selected].to_string(index=False, float_format=fmt))
     print("\nSeen vs unseen families:\n" + family_groups.to_string(index=False, float_format=fmt))
-    print("\nSeen vs unseen addresses:\n" + address.to_string(index=False, float_format=fmt))
+    print("\nTest partition vs excluded known addresses:\n" + recurring.to_string(index=False, float_format=fmt))
     print("\nTop-K alert budget:\n" + topk[topk["model"] == selected].to_string(index=False, float_format=fmt))
 
 
