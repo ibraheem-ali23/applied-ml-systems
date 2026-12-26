@@ -6,6 +6,7 @@ import json
 import logging
 import time
 from contextlib import contextmanager
+from itertools import combinations
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -92,6 +93,22 @@ def load_split(path: Path) -> pd.DataFrame:
     """Load one chronological split produced by prepare.py."""
     require_file(path, SPLIT_HINT)
     return pd.read_pickle(path)
+
+
+def address_disjointness(parts: dict[str, pd.DataFrame]) -> dict[str, bool]:
+    """For every pair of splits, whether their sets of Bitcoin addresses are disjoint."""
+    ids = {name: part["address_id"].unique() for name, part in parts.items()}
+    return {f"{a}_{b}_addresses_disjoint": len(np.intersect1d(ids[a], ids[b])) == 0
+            for a, b in combinations(ids, 2)}
+
+
+def load_disjoint_splits(paths: dict[str, Path]) -> dict[str, pd.DataFrame]:
+    """Load several splits and refuse to continue if any two of them share an address."""
+    parts = {name: load_split(path) for name, path in paths.items()}
+    shared = [name for name, ok in address_disjointness(parts).items() if not ok]
+    if shared:
+        raise AssertionError(f"Splits share Bitcoin addresses, failed: {shared}. {SPLIT_HINT}")
+    return parts
 
 
 def save_scores(split: str, model: str, scores: np.ndarray, paths: dict[str, Path]) -> None:

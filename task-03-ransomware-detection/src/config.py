@@ -52,7 +52,7 @@ FAMILY_SOURCES = ("montreal", "princeton", "padua")  # label prefixes = labellin
 # Columns that must NEVER be used as model features (identifiers, time, target, family).
 NON_FEATURE_COLUMNS = [
     "address_id", "year", "day", "date", "label", "family_source", "family",
-    TARGET, "seen_in_train", "family_seen_in_train",
+    TARGET, "family_seen_in_train",
 ]
 
 # --------------------------------------------------------------------------- #
@@ -62,6 +62,7 @@ CLEAN_PATH = DATA_PROCESSED_DIR / "bitcoinheist_clean.pkl"
 TRAIN_PATH = DATA_PROCESSED_DIR / "train.pkl"
 VAL_PATH = DATA_PROCESSED_DIR / "val.pkl"
 TEST_PATH = DATA_PROCESSED_DIR / "test.pkl"
+EXCLUDED_PATH = DATA_PROCESSED_DIR / "excluded_recurring.pkl"  # rows removed to keep addresses disjoint
 
 # --------------------------------------------------------------------------- #
 # Chronological split protocol
@@ -72,6 +73,9 @@ TEST_PATH = DATA_PROCESSED_DIR / "test.pkl"
 #       ransomware count reaches TRAIN_POS_FRACTION and TRAIN_POS_FRACTION +
 #       VAL_POS_FRACTION of all positives. Guarantees every split contains ransomware.
 #   "manual": use MANUAL_TRAIN_END / MANUAL_VAL_END (inclusive ISO dates).
+# The cut dates define three windows. Each Bitcoin address then belongs to exactly one
+# partition, the window of its first observation, and its rows in later windows are removed.
+# The partitions are therefore both chronological and pairwise address-disjoint.
 SPLIT_STRATEGY = "positive_quantile"
 TRAIN_POS_FRACTION = 0.70
 VAL_POS_FRACTION = 0.15

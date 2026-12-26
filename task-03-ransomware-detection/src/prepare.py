@@ -1,22 +1,29 @@
-"""Chronological train / validation / test split, leakage checks and feature engineering.
+"""Chronological, address-disjoint train / validation / test split, leakage checks and features.
 
 Protocol
   1. Load the cleaned data produced by ``data_loader.py``.
   2. Optionally trim to the labelled-ransomware window (``config.TRIM_TO_LABELED_WINDOW``):
      outside the period covered by the three labelling studies "white" is not a reliable
      negative.
-  3. Cut the timeline at two calendar dates (strategy in ``config.SPLIT_STRATEGY``). Rows are
-     ordered by the date built from (year, day) and are never shuffled across time. Every split
-     must contain at least ``config.MIN_POSITIVES_PER_SPLIT`` ransomware rows.
-  4. Verify there is no temporal overlap and no shared rows between splits.
-  5. Audit Bitcoin addresses shared across splits and flag ``seen_in_train`` on val/test rows,
-     and flag whether a val/test ransomware family was already present in train.
-  6. Engineer row-wise features (log1p transforms, ratios, flags). They use no statistics from
+  3. Cut the timeline at two calendar dates (strategy in ``config.SPLIT_STRATEGY``) into a train,
+     a validation and a test window. Rows are ordered by the date built from (year, day) and are
+     never shuffled across time.
+  4. Assign every Bitcoin address, as one group, to the window in which it is first observed.
+     Rows of that address in a later window are excluded: moving them back would break the
+     chronological order, keeping them would evaluate a model on an address it has already met.
+     The rule looks only at the past, so it is the check a deployed system could run itself.
+  5. Assert strict temporal order, pairwise address-set disjointness, full row accounting and at
+     least ``config.MIN_POSITIVES_PER_SPLIT`` ransomware rows per partition. A failed check
+     stops the pipeline before anything is saved.
+  6. Record how many addresses the date cut alone would have shared, and flag whether a val/test
+     ransomware family was already present in train.
+  7. Engineer row-wise features (log1p transforms, ratios, flags). They use no statistics from
      any split, so they cannot leak future information; all fitted preprocessing (scalers)
      happens later on train only.
 
 Outputs
   data/processed/{train,val,test}.pkl          (git-ignored)
+  data/processed/excluded_recurring.pkl        (git-ignored; never used for fitting or selection)
   reports/metrics/split_summary.json
   reports/metrics/split_class_balance.csv
 
@@ -32,7 +39,8 @@ import numpy as np
 import pandas as pd
 
 import config
-from utils import configure_logging, memory_mb, require_file, save_csv, save_json, timed
+from utils import (address_disjointness, configure_logging, memory_mb, require_file, save_csv,
+                   save_json, timed)
 
 logger = logging.getLogger(__name__)
 
@@ -99,11 +107,17 @@ def compute_cutoffs(frame: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp]:
     return train_end, val_end
 
 
-def assign_splits(frame: pd.DataFrame, train_end: pd.Timestamp, val_end: pd.Timestamp) -> pd.Series:
-    """Map each row to train / val / test from its calendar date."""
-    split = np.where(frame["date"] <= train_end, "train",
-                     np.where(frame["date"] <= val_end, "val", "test"))
-    return pd.Series(pd.Categorical(split, categories=SPLITS), index=frame.index)
+def assign_windows(dates: pd.Series, train_end: pd.Timestamp, val_end: pd.Timestamp) -> pd.Series:
+    """Map calendar dates to the train / val / test window."""
+    window = np.where(dates <= train_end, "train", np.where(dates <= val_end, "val", "test"))
+    return pd.Series(pd.Categorical(window, categories=SPLITS, ordered=True), index=dates.index)
+
+
+def assign_address_partitions(frame: pd.DataFrame, train_end: pd.Timestamp,
+                              val_end: pd.Timestamp) -> pd.Series:
+    """Map every row to the partition that owns its address: the window of the first observation."""
+    first_seen = frame.groupby("address_id")["date"].transform("min")
+    return assign_windows(first_seen, train_end, val_end)
 
 
 def split_stats(part: pd.DataFrame) -> dict:
@@ -128,16 +142,20 @@ def split_stats(part: pd.DataFrame) -> dict:
 # --------------------------------------------------------------------------- #
 # Leakage and overlap audits
 # --------------------------------------------------------------------------- #
-def leakage_checks(parts: dict[str, pd.DataFrame], n_total: int) -> dict:
-    """Assert strict temporal ordering, disjoint rows and full coverage."""
+def leakage_checks(parts: dict[str, pd.DataFrame], excluded: pd.DataFrame, n_total: int) -> dict:
+    """Assert temporal ordering, pairwise address disjointness, disjoint rows and full coverage."""
     checks = {
+        **address_disjointness(parts),
         "train_max_date_before_val_min_date": bool(parts["train"]["date"].max() < parts["val"]["date"].min()),
         "val_max_date_before_test_min_date": bool(parts["val"]["date"].max() < parts["test"]["date"].min()),
         "row_indices_disjoint": bool(
             not (set(parts["train"].index) & set(parts["val"].index))
             and not (set(parts["train"].index) & set(parts["test"].index))
             and not (set(parts["val"].index) & set(parts["test"].index))),
-        "rows_cover_dataset": bool(sum(len(p) for p in parts.values()) == n_total),
+        "partitions_plus_excluded_cover_dataset": bool(
+            sum(len(p) for p in parts.values()) + len(excluded) == n_total),
+        "excluded_rows_are_later_than_their_partition": bool(
+            (excluded["window"] > excluded["partition"]).all()),
         "no_identifier_or_time_in_features": bool(
             not set(config.MODEL_FEATURES) & set(config.NON_FEATURE_COLUMNS)),
     }
@@ -150,11 +168,11 @@ def leakage_checks(parts: dict[str, pd.DataFrame], n_total: int) -> dict:
 
 
 def address_overlap(parts: dict[str, pd.DataFrame]) -> dict:
-    """Count Bitcoin addresses (and rows) shared across splits."""
+    """Count Bitcoin addresses shared across a set of splits."""
     ids = {name: set(part["address_id"].unique()) for name, part in parts.items()}
     pos_ids = {name: set(part.loc[part[config.TARGET] == 1, "address_id"].unique())
                for name, part in parts.items()}
-    report = {
+    return {
         "unique_addresses": {name: len(s) for name, s in ids.items()},
         "shared_addresses": {
             "train_val": len(ids["train"] & ids["val"]),
@@ -168,15 +186,24 @@ def address_overlap(parts: dict[str, pd.DataFrame]) -> dict:
             "val_test": len(pos_ids["val"] & pos_ids["test"]),
         },
     }
-    for name in ("val", "test"):
-        part = parts[name]
-        seen = part["seen_in_train"].astype(bool)
-        pos = part[config.TARGET] == 1
-        report[f"{name}_rows_with_address_seen_in_train"] = int(seen.sum())
-        report[f"{name}_rows_with_unseen_address"] = int((~seen).sum())
-        report[f"{name}_ransomware_rows_seen_in_train"] = int((seen & pos).sum())
-        report[f"{name}_ransomware_rows_unseen_address"] = int((~seen & pos).sum())
-        report[f"{name}_share_rows_seen_in_train"] = float(seen.mean())
+
+
+def excluded_summary(frame: pd.DataFrame, excluded: pd.DataFrame) -> dict:
+    """How many rows were removed from each window, and which partition already owned the address."""
+    window_rows = frame["window"].value_counts()
+    report = {"n_rows": len(excluded), "n_ransomware": int(excluded[config.TARGET].sum()),
+              "n_addresses": int(excluded["address_id"].nunique()), "by_window": {}}
+    for window in ("val", "test"):
+        part = excluded[excluded["window"] == window]
+        report["by_window"][window] = {
+            "rows_in_window": int(window_rows[window]),
+            "rows_excluded": len(part),
+            "share_of_window": len(part) / max(int(window_rows[window]), 1),
+            "ransomware_rows_excluded": int(part[config.TARGET].sum()),
+            "addresses_excluded": int(part["address_id"].nunique()),
+            "rows_by_owning_partition": {
+                owner: int((part["partition"] == owner).sum()) for owner in SPLITS[:SPLITS.index(window)]},
+        }
     return report
 
 
@@ -211,21 +238,27 @@ def main() -> dict[str, pd.DataFrame]:
 
     frame = frame.sort_values(["date", "address_id"], kind="stable", ignore_index=True)
     train_end, val_end = compute_cutoffs(frame)
-    frame["split"] = assign_splits(frame, train_end, val_end)
+    frame["window"] = assign_windows(frame["date"], train_end, val_end)
+    frame["partition"] = assign_address_partitions(frame, train_end, val_end)
+    keep = frame["window"] == frame["partition"]
 
     with timed("Feature engineering"):
         frame = add_features(frame)
 
-    train_addresses = frame.loc[frame["split"] == "train", "address_id"].unique()
-    train_labels = frame.loc[(frame["split"] == "train") & (frame[config.TARGET] == 1), "label"].unique()
-    frame["seen_in_train"] = frame["address_id"].isin(train_addresses).astype("int8")
-    frame.loc[frame["split"] == "train", "seen_in_train"] = 1
+    in_train = keep & (frame["partition"] == "train")
+    train_labels = frame.loc[in_train & (frame[config.TARGET] == 1), "label"].unique()
     frame["family_seen_in_train"] = (
         (frame[config.TARGET] == 1) & frame["label"].isin(train_labels)).astype("int8")
 
-    parts = {name: frame[frame["split"] == name].drop(columns="split") for name in SPLITS}
-    checks = leakage_checks(parts, len(frame))
-    overlap = address_overlap(parts)
+    parts = {name: frame[keep & (frame["partition"] == name)].drop(columns=["window", "partition"])
+             for name in SPLITS}
+    excluded = frame[~keep]
+    checks = leakage_checks(parts, excluded, len(frame))
+    overlap = {
+        "date_only_split": address_overlap({name: frame[frame["window"] == name] for name in SPLITS}),
+        "final_partitions": address_overlap(parts),
+    }
+    exclusion = excluded_summary(frame, excluded)
     families = family_overlap(parts)
     stats = {name: split_stats(part) for name, part in parts.items()}
 
@@ -233,6 +266,7 @@ def main() -> dict[str, pd.DataFrame]:
     with timed("Saving split pickles"):
         for name, part in parts.items():
             part.reset_index(drop=True).to_pickle(paths[name])
+        excluded.reset_index(drop=True).to_pickle(config.EXCLUDED_PATH)
 
     balance = pd.DataFrame([
         {"split": name, "n_rows": s["n_rows"], "n_ransomware": s["n_ransomware"],
@@ -250,13 +284,17 @@ def main() -> dict[str, pd.DataFrame]:
             "test": round(1 - config.TRAIN_POS_FRACTION - config.VAL_POS_FRACTION, 4)},
         "cutoffs_inclusive": {"train_end": train_end, "val_end": val_end},
         "cutoff_note": ("Cutoff dates are chosen from the cumulative count of labelled ransomware "
-                        "over time so every split contains positives. Rows are assigned by date "
-                        "only and never shuffled; no model statistic is fitted at this stage."),
+                        "over time so every split contains positives. Rows are never shuffled "
+                        "across time; no model statistic is fitted at this stage."),
+        "address_rule": ("Each address belongs to the window of its first observation. Its rows in "
+                         "later windows are excluded, so the partitions are chronological and "
+                         "pairwise address-disjoint."),
         "rows_loaded": n_loaded,
         "labeled_window_trim": trim_info,
         "splits": stats,
         "leakage_checks": checks,
         "address_overlap": overlap,
+        "excluded_recurring_rows": exclusion,
         "family_overlap": families,
         "features": {
             "model_features": config.MODEL_FEATURES,
@@ -271,7 +309,7 @@ def main() -> dict[str, pd.DataFrame]:
     save_json(summary, config.METRICS_DIR / "split_summary.json")
     save_csv(balance, config.METRICS_DIR / "split_class_balance.csv")
 
-    print("\n=== Chronological split ===")
+    print("\n=== Chronological, address-disjoint split ===")
     print(f"Strategy: {config.SPLIT_STRATEGY} | train_end={train_end:%Y-%m-%d} | val_end={val_end:%Y-%m-%d}")
     if trim_info["enabled"]:
         print(f"Labelled window trim: dropped {trim_info['rows_dropped']:,} rows "
@@ -279,12 +317,13 @@ def main() -> dict[str, pd.DataFrame]:
     print(balance.to_string(index=False, formatters={"positive_rate": "{:.4%}".format,
                                                       "imbalance_ratio": "{:.1f}".format}))
     print("\nLeakage checks:", "ALL PASSED" if all(checks.values()) else checks)
-    print(f"Shared addresses train/val={overlap['shared_addresses']['train_val']:,} "
-          f"train/test={overlap['shared_addresses']['train_test']:,} "
-          f"val/test={overlap['shared_addresses']['val_test']:,}")
-    print(f"Test rows with unseen address: {overlap['test_rows_with_unseen_address']:,} "
-          f"({1 - overlap['test_share_rows_seen_in_train']:.2%}); unseen-address ransomware rows: "
-          f"{overlap['test_ransomware_rows_unseen_address']:,}")
+    for name, report in overlap.items():
+        shared = report["shared_addresses"]
+        print(f"Shared addresses, {name}: train/val={shared['train_val']:,} "
+              f"train/test={shared['train_test']:,} val/test={shared['val_test']:,}")
+    for window, info in exclusion["by_window"].items():
+        print(f"Excluded from the {window} window: {info['rows_excluded']:,} rows "
+              f"({info['share_of_window']:.2%}), {info['ransomware_rows_excluded']:,} ransomware")
     print(f"Test ransomware rows from labels unseen in train: "
           f"{families['test']['ransomware_rows_unseen_label']:,} "
           f"-> {list(families['test']['unseen_labels'])}")
