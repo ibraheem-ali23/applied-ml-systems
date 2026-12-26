@@ -75,3 +75,7 @@ These projects were reviewed in the Elevvo Pathways Program (Machine Learning Le
 | Task 05 | Medium | The policy comparison did not show total simulated cost as a separate measure. | Total cost per episode and its components (purchase, fixed order, holding, shortage penalty) are reported for every policy and product, next to the reward. | [Task 05 README](task-05-rl-inventory/README.md#changes-after-the-technical-review) |
 
 The review raised no findings on Task 02 and Task 04.
+
+## License
+
+The code is available under the [MIT License](LICENSE). The datasets are not part of this repository and keep the terms of their original sources.
