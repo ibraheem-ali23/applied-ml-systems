@@ -4,6 +4,8 @@
 
 Models are selected on the **validation** weeks only and evaluated once on the held-out **test** weeks. The best ML model, `random_forest` (validation WAPE 5.01%), improves on the best baseline, `seasonal_naive_lag52` (validation WAPE 5.84%): on the test weeks the WAPE is **3.39%** vs **5.12%** (+33.73% relative change in WAPE; positive means the ML model is better). The ML forecast is closer to the actual value than the baseline in 67.7% of test store-weeks.
 
+**Reading the comparison fairly:** the baseline that won on validation is the weakest of the 4 baselines on the test weeks. The strongest baseline there is `moving_avg_4` (WAPE 4.72%), and the improvement over it is **+28.15%**. Both numbers are given because the first one alone would overstate the gain.
+
 ## Data and chronological split
 
 - **Data:** 6,435 store-weeks, 45 stores, 143 weeks (2010-02-05 to 2012-10-26, weeks end on a Friday).
