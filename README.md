@@ -13,7 +13,7 @@ Four end-to-end machine learning projects: sales forecasting, ransomware detecti
 
 ### Sales forecasting
 
-One-week-ahead forecasts for 45 Walmart stores. The split is chronological, every feature uses past weeks only, and an automated check confirms that future values do not leak into the features.
+One-week-ahead forecasts for 45 Walmart stores. The split is chronological, every feature uses only information known before the forecast week, and an automated check confirms that future values do not leak into the features.
 
 ![Actual and forecast weekly sales on the test weeks](task-02-sales-forecasting/reports/figures/actual_vs_predicted_test.png)
 
