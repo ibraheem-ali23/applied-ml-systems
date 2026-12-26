@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 README_PATH = config.TASK_DIR / "README.md"
 REPORT_PATH = config.TASK_DIR / "reports" / "rl_inventory_report.md"
-BLOCK_NAMES = ["overview", "demand_data", "mdp_parameters", "protocol", "results", "paired_tests", "sensitivity", "limitations"]
+BLOCK_NAMES = ["overview", "review", "demand_data", "mdp_parameters", "protocol", "results", "costs", "paired_tests", "sensitivity", "limitations"]
 
 POLICY_ORDER = ["random", "constant", "base_stock", "s_S", "q_learning", "dqn"]
 SENS_POLICY_ORDER = ["s_S", "s_S_retuned", "base_stock", "q_learning", "dqn"]
@@ -57,7 +57,17 @@ FIGURES = [
     ("learning_curves.png", "Learning curves of the RL agents vs the (s, S) reference"),
     ("test_trajectory.png", "One held-out test episode: (s, S) vs the best RL agent"),
     ("policy_heatmap.png", "Learned order quantity vs on-hand stock and week of year"),
-    ("sensitivity_analysis.png", "Sensitivity and stress tests"),
+]
+COST_FIGURES = [("cost_breakdown.png", "Total simulated cost per episode and its components")]
+SENSITIVITY_FIGURES = [("sensitivity_analysis.png", "Sensitivity and stress tests")]
+COST_COLUMNS = [
+    ("mean_purchase_cost", "Purchase"),
+    ("mean_fixed_order_cost", "Fixed order"),
+    ("mean_holding_cost", "Holding"),
+    ("mean_shortage_cost", "Shortage penalty"),
+    ("mean_total_cost", "**Total cost**"),
+    ("mean_revenue", "Revenue"),
+    ("mean_reward", "Reward"),
 ]
 
 
@@ -159,8 +169,86 @@ def block_overview(d: Data) -> str:
     best_counts: dict[str, int] = {}
     for kind in sens["best_policy_per_scenario"].values():
         best_counts[kind] = best_counts.get(kind, 0) + 1
+    by_cost = d.rl["ranking_by_average_total_cost"]
+    lines.insert(3, "- **Ranking by average total cost per episode (lowest first):** " + " < ".join(f"{d.labels[kind]} ({num(average[kind]['mean_total_cost'])})" for kind in by_cost) + ". Total cost leaves out revenue, so read it together with the reward and the fill rate.")
+    lines.insert(4, "- **End-of-episode effect:** " + end_stock_sentence(d, best))
     lines.append("- **Best policy per stress scenario (average reward):** " + ", ".join(f"{SENS_LABELS[k]} in {v}" for k, v in sorted(best_counts.items(), key=lambda item: -item[1])) + ".")
     return "\n".join(lines)
+
+
+def end_stock_sentence(d: Data, agent: str) -> str:
+    """How much of the reward gap to (s, S) depends on giving leftover stock no value."""
+    average = d.rl["average_over_products"]
+    credited = d.rl["end_stock_credited_at_purchase_cost"]
+    counts = credited["paired_verdict_counts_vs_s_S"][agent] if agent in credited["paired_verdict_counts_vs_s_S"] else None
+    gap = average[agent]["mean_reward"] - average["s_S"]["mean_reward"]
+    credited_gap = credited["average_reward"][agent] - credited["average_reward"]["s_S"]
+    text = (
+        f"stock left when an episode ends has no value in the simulator. The (s, S) policy ends with {num(average['s_S']['mean_end_stock_units'])} units on hand or in transit, "
+        f"{d.labels[agent]} with {num(average[agent]['mean_end_stock_units'])}. If that stock is credited at its purchase cost, the average reward gap between them goes from {signed(gap)} to {signed(credited_gap)}"
+    )
+    if counts:
+        text += f" ({d.labels[agent]} is then better for {counts['better']} products, worse for {counts['worse']}, no significant difference for {counts['no significant difference']})"
+    return text + "."
+
+
+def block_review(d: Data) -> str:
+    check = d.rl["cost_identity_check"]
+    reproduced = d.rl["reproducibility_check"]["max_abs_reward_difference_after_resimulation"]
+    return (
+        "This task was revised after the technical review of the Elevvo Pathways Program (Machine Learning Level 3).\n\n"
+        "| Finding | Priority | What changed |\n| --- | --- | --- |\n"
+        "| The final policy comparison did not show the total simulated cost as its own measure, and had no shortage-cost column. | Medium | "
+        "`model_comparison.csv` now has the total cost per episode and every component: purchase, fixed order, holding and shortage. Reward stays a separate measure. "
+        "`policy_episode_costs.csv` lists the same values for every policy, product and test episode. The aggregation is documented under *Cost breakdown*. |\n\n"
+        f"- **Checks:** the components add up to the total cost, and revenue minus total cost equals the reward, on all {check['episodes_checked']:,} test episodes (largest error {check['max_abs_error']:.0e}). `compare_policies.py` stops if either identity fails.\n"
+        f"- **What did not change:** the trained agents and the tuned baselines are the same, and re-simulating them reproduced the earlier rewards (largest difference {reproduced:.1e}).\n"
+        "- **Also fixed:** `visualize.py` was empty in the repository, so four figures were missing from this page. It is restored, with a new cost figure.\n"
+        "- **Also added:** the cost columns showed that much of the agents' advantage comes from lower purchases, so the stock left at the end of an episode is now reported as well (see *End-of-episode stock*)."
+    )
+
+
+def cost_row(row: pd.Series) -> list[str]:
+    return [f"**{num(row[column])}**" if column == "mean_total_cost" else num(row[column]) for column, _ in COST_COLUMNS]
+
+
+def block_costs(d: Data) -> str:
+    average = d.comparison[d.comparison["product"] == "average_over_products"].set_index("policy")
+    rows = [[d.labels[kind], *cost_row(average.loc[kind])] for kind in POLICY_ORDER]
+    per_product = d.comparison[d.comparison["product"] != "average_over_products"].pivot(index="product", columns="policy", values="mean_total_cost")
+    product_rows = []
+    for product in d.products:
+        lowest = per_product.loc[product].idxmin()
+        product_rows.append([product] + [(f"**{num(per_product.loc[product, kind])}**" if kind == lowest else num(per_product.loc[product, kind])) for kind in POLICY_ORDER])
+    paired_rows = []
+    credited = d.rl["end_stock_credited_at_purchase_cost"]
+    for product in d.products:
+        for agent in ("q_learning", "dqn"):
+            cost = d.rl["paired_total_cost_difference_vs_s_S"][product][agent]
+            stock = credited["paired_difference_vs_s_S"][product][agent]
+            paired_rows.append([product, d.labels[agent], signed(cost["mean_difference"]), f"[{num(cost['ci95'][0])}, {num(cost['ci95'][1])}]", cost["verdict"],
+                                signed(stock["mean_difference"]), f"[{num(stock['ci95'][0])}, {num(stock['ci95'][1])}]", stock["verdict"]])
+    end_rows = [[d.labels[kind], num(average.loc[kind, "mean_end_stock_units"]), num(average.loc[kind, "mean_reward"]), num(credited["average_reward"][kind])] for kind in POLICY_ORDER]
+    return (
+        "`total cost = purchase + fixed order + holding + shortage penalty` and `reward = revenue - total cost`.\n\n"
+        f"**How the numbers are aggregated.** Each cost is summed over the {d.params['horizon']} weeks of one test episode, then averaged over the {d.n_test} test episodes of that policy and product. "
+        f"The average below is the unweighted mean of the {d.n_products} product means, so larger products contribute larger amounts.\n\n"
+        f"**Cost per episode, average over {d.n_products} products**\n\n{md_table(['Policy'] + [label for _, label in COST_COLUMNS], rows)}\n\n"
+        f"**Mean total cost per product** (lowest in bold)\n\n{md_table(['Product'] + [d.labels[kind] for kind in POLICY_ORDER], product_rows)}\n\n"
+        "Total cost leaves out revenue. A policy that orders and sells less also spends less, so the lowest total cost is not automatically the best policy.\n\n"
+        "**End-of-episode stock.** " + (lambda text: text[0].upper() + text[1:])(end_stock_sentence(d, d.rl["ranking_by_average_reward"][0])) + " "
+        "The agents were trained on the reward without this credit, so this is a check on how to read the ranking, not a new ranking.\n\n"
+        f"{md_table(['Policy', 'Units left at the end', 'Reward', 'Reward with end stock credited'], end_rows)}\n\n"
+        "**Paired differences to the tuned (s, S)** on the same test seeds, with 95% confidence intervals\n\n"
+        f"{md_table(['Product', 'Agent', 'Total cost difference', '95% CI', 'Verdict', 'Reward difference, end stock credited', '95% CI', 'Verdict'], paired_rows)}"
+    )
+
+
+def block_costs_detail(d: Data) -> str:
+    """Every component for every policy and product (report only)."""
+    table = d.comparison[d.comparison["product"] != "average_over_products"].set_index(["product", "policy"])
+    rows = [[product, d.labels[kind], *cost_row(table.loc[(product, kind)])] for product in d.products for kind in POLICY_ORDER]
+    return f"**Cost per episode for every product and policy** (mean over {d.n_test} test episodes)\n\n{md_table(['Product', 'Policy'] + [label for _, label in COST_COLUMNS], rows)}"
 
 
 def block_demand_data(d: Data) -> str:
@@ -314,7 +402,7 @@ def block_limitations(d: Data) -> str:
             f"Only {num(100 * min(visited), 0)}-{num(100 * max(visited), 0)}% of the states were ever visited, so unvisited states default to \"do not order\"; finer bins would need far more data.",
             "- **Function approximation:** the DQN is a small NumPy network trained once per product with limited tuning; deep-learning frameworks, larger networks and hyper-parameter searches were not explored.",
             f"- **Single training run:** each agent was trained once per product (one random seed); variability across training seeds is not measured. Agents saw {train_paths} distinct demand paths (the train seeds), re-used many times.",
-            f"- **Finite horizon without salvage value:** episodes last {horizon} weeks and stock left at the end has no value, so agents can learn to run stock down near the end of the episode.{season_text}",
+            f"- **Finite horizon without salvage value:** episodes last {horizon} weeks and stock left at the end has no value, so agents can learn to run stock down near the end of the episode. The *Cost breakdown* section shows how much of the reward gap depends on this.{season_text}",
             "- **Sim-to-real gap:** prices, costs, lead time and capacity are assumptions, demand is Poisson around a smoothed one-year history of each product, and promotions, trends, correlated demand, supplier uncertainty and multi-product constraints are not modelled. The results are simulated comparisons, not measured savings for the original retailer.",
             "- **Stationary vs non-stationary demand:** training and evaluation use the same seasonal demand profile. The stress tests show how fixed policies behave when demand, lead time or costs shift; a deployed agent would need monitoring and periodic retraining, and a re-tuned simple policy is a strong competitor after a shift.",
             f"- **Scope of the evidence:** {d.n_products} products, {d.n_test} test episodes each, equal weight per product in the averages; confidence intervals use test-seed variability only.",
@@ -325,10 +413,13 @@ def block_limitations(d: Data) -> str:
 def build_blocks(d: Data) -> dict[str, str]:
     return {
         "overview": block_overview(d),
+        "review": block_review(d),
         "demand_data": block_demand_data(d),
         "mdp_parameters": block_mdp_parameters(d),
         "protocol": block_protocol(d),
         "results": block_results(d),
+        "costs": block_costs(d),
+        "costs_detail": block_costs_detail(d),
         "paired_tests": block_paired(d),
         "sensitivity": block_sensitivity(d),
         "limitations": block_limitations(d),
@@ -423,9 +514,12 @@ task-05-rl-inventory/
 ```"""
 
 
-def figure_links(prefix: str) -> str:
-    lines = [f"![{caption}]({prefix}/{name})" for name, caption in FIGURES if (config.FIGURES_DIR / name).exists()]
-    return "\n\n".join(lines) if lines else "_No figures found. Run visualize.py and sensitivity.py first._"
+def figure_links(figures: list[tuple[str, str]], prefix: str) -> str:
+    """Markdown images for the figures that exist; a missing one is logged instead of dropped silently."""
+    missing = [name for name, _ in figures if not (config.FIGURES_DIR / name).exists()]
+    if missing:
+        logger.warning("Figures not found, run visualize.py and sensitivity.py first: %s", ", ".join(missing))
+    return "\n\n".join(f"![{caption}]({prefix}/{name})" for name, caption in figures if name not in missing)
 
 
 def render_readme(blocks: dict[str, str]) -> str:
@@ -435,12 +529,14 @@ def render_readme(blocks: dict[str, str]) -> str:
         DISCLAIMER,
         "A small stochastic inventory simulator in which an agent chooses weekly replenishment orders. Classical operations-research policies (random, constant, base-stock, (s, S)) are compared with tabular Q-learning and a DQN over repeated held-out episodes, followed by stress tests. The full generated report is in [`reports/rl_inventory_report.md`](reports/rl_inventory_report.md).",
         "## Summary\n\n" + wrap("overview", blocks["overview"]),
+        "## Changes after the technical review\n\n" + wrap("review", blocks["review"]),
         "## Demand data\n\n" + wrap("demand_data", blocks["demand_data"]),
         "## MDP formulation\n\n" + MDP_TEXT + "\n\n**Environment parameters**\n\n" + wrap("mdp_parameters", blocks["mdp_parameters"]),
         "## Agents and evaluation protocol\n\n" + wrap("protocol", blocks["protocol"]),
-        "## Results on held-out test seeds\n\n" + wrap("results", blocks["results"]) + "\n\n" + "\n\n".join(f"![{c}](reports/figures/{n})" for n, c in FIGURES[:4] if (config.FIGURES_DIR / n).exists()),
+        "## Results on held-out test seeds\n\n" + wrap("results", blocks["results"]) + "\n\n" + figure_links(FIGURES, "reports/figures"),
+        "## Cost breakdown\n\n" + wrap("costs", blocks["costs"]) + "\n\n" + figure_links(COST_FIGURES, "reports/figures"),
         "## Paired comparison against the tuned (s, S)\n\n" + wrap("paired_tests", blocks["paired_tests"]),
-        "## Sensitivity and stress tests\n\n" + wrap("sensitivity", blocks["sensitivity"]) + "\n\n" + (f"![{FIGURES[4][1]}](reports/figures/{FIGURES[4][0]})" if (config.FIGURES_DIR / FIGURES[4][0]).exists() else ""),
+        "## Sensitivity and stress tests\n\n" + wrap("sensitivity", blocks["sensitivity"]) + "\n\n" + figure_links(SENSITIVITY_FIGURES, "reports/figures"),
         "## Limitations\n\n" + wrap("limitations", blocks["limitations"]),
         "## Quick start\n\n" + QUICK_START,
         "## Project structure\n\n" + STRUCTURE,
@@ -465,12 +561,14 @@ def render_report(blocks: dict[str, str]) -> str:
         "# Report: Reinforcement Learning for Inventory Replenishment",
         DISCLAIMER,
         "## Summary\n\n" + blocks["overview"],
+        "## Changes after the technical review\n\n" + blocks["review"],
         "## Demand data and product subset\n\n" + blocks["demand_data"],
         "## MDP design\n\n" + MDP_TEXT + "\n\n**Environment parameters**\n\n" + blocks["mdp_parameters"],
         "## Agents and evaluation protocol\n\n" + blocks["protocol"],
-        "## Baselines vs RL agents on held-out test seeds\n\n" + blocks["results"] + "\n\n" + "\n\n".join(f"![{c}](figures/{n})" for n, c in FIGURES[:4] if (config.FIGURES_DIR / n).exists()),
+        "## Baselines vs RL agents on held-out test seeds\n\n" + blocks["results"] + "\n\n" + figure_links(FIGURES, "figures"),
+        "## Cost breakdown\n\n" + blocks["costs"] + "\n\n" + blocks["costs_detail"] + "\n\n" + figure_links(COST_FIGURES, "figures"),
         "## Paired comparison against the tuned (s, S)\n\n" + blocks["paired_tests"],
-        "## Sensitivity and stress tests\n\n" + blocks["sensitivity"] + "\n\n" + (f"![{FIGURES[4][1]}](figures/{FIGURES[4][0]})" if (config.FIGURES_DIR / FIGURES[4][0]).exists() else ""),
+        "## Sensitivity and stress tests\n\n" + blocks["sensitivity"] + "\n\n" + figure_links(SENSITIVITY_FIGURES, "figures"),
         "## Practical limitations\n\n" + blocks["limitations"],
         DISCLAIMER,
     ]
