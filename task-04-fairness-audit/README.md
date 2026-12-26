@@ -8,19 +8,19 @@ Predict whether an adult's reported income exceeds USD 50K with the UCI Adult (C
 
 ## Quick start
 
-Run from the repository root (all scripts resolve their paths from their own location):
+Run from the repository root (all scripts resolve their paths from their own location). Tested with Python 3.14 on Windows; the paths use forward slashes, so the same commands should also work on Linux and macOS.
 
-```cmd
-pip install -r task-04-fairness-audit\requirements.txt
-python task-04-fairness-audit\src\data_loader.py
-python task-04-fairness-audit\src\eda.py
-python task-04-fairness-audit\src\prepare.py
-python task-04-fairness-audit\src\train_baseline.py
-python task-04-fairness-audit\src\train_advanced.py
-python task-04-fairness-audit\src\threshold_analysis.py
-python task-04-fairness-audit\src\visualize.py
-python task-04-fairness-audit\src\explain.py
-python task-04-fairness-audit\src\build_report.py
+```bash
+pip install -r task-04-fairness-audit/requirements.txt
+python task-04-fairness-audit/src/data_loader.py
+python task-04-fairness-audit/src/eda.py
+python task-04-fairness-audit/src/prepare.py
+python task-04-fairness-audit/src/train_baseline.py
+python task-04-fairness-audit/src/train_advanced.py
+python task-04-fairness-audit/src/threshold_analysis.py
+python task-04-fairness-audit/src/visualize.py
+python task-04-fairness-audit/src/explain.py
+python task-04-fairness-audit/src/build_report.py
 ```
 
 ## Data and preprocessing
