@@ -3,21 +3,21 @@
   "selected_model": "lgbm_weighted",
   "selected_params": "learning_rate=0.03, num_leaves=127, min_child_samples=1000, feature_fraction=0.8, pos_weight_scale=1.0, n_iter=95",
   "validation_ranking": {
-    "lgbm_weighted": 0.32101430116705887,
-    "hgb_weighted": 0.26846473546375105,
-    "dummy_prior": 0.0471869328493647,
-    "logreg_balanced": 0.0435123033216422
+    "lgbm_weighted": 0.302871279141838,
+    "hgb_weighted": 0.25363819669673304,
+    "dummy_prior": 0.046458235386303,
+    "logreg_balanced": 0.0435702504954478
   },
   "thresholds": {
     "max_f1": 0.8176621405838694,
-    "fpr_1pct_fpr": 0.8453360398563722,
-    "fpr_5pct_fpr": 0.7450969151927439
+    "fpr_1pct_fpr": 0.8450147967659136,
+    "fpr_5pct_fpr": 0.7404993807821522
   },
   "candidates_evaluated": {
     "hgb_weighted": 8,
     "lgbm_weighted": 6
   },
-  "total_fit_seconds": 1148.1819106002804,
+  "total_fit_seconds": 1157.372151399999,
   "class_weighting": "positives weighted by pos_weight_scale * n_white / n_ransomware (train counts)",
   "early_stopping": "boosting rounds chosen on validation (weighted log-loss for HistGradientBoosting, average precision for LightGBM)",
   "refit_on_train_plus_val": false,

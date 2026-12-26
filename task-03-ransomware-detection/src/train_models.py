@@ -41,8 +41,8 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 import config
 from metrics import evaluate_model
 from train_baseline import update_thresholds, xy
-from utils import (configure_logging, load_json, load_split, require_file, save_csv, save_json,
-                   save_scores, timed)
+from utils import (configure_logging, load_disjoint_splits, load_json, require_file, save_csv,
+                   save_json, save_scores, timed)
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +95,15 @@ def predict(model, x: np.ndarray) -> np.ndarray:
     if isinstance(model, lgb.Booster):
         return model.predict(x, num_iteration=model.best_iteration)
     return model.predict_proba(x)[:, 1]
+
+
+def load_model(name: str):
+    """Reload a fitted model saved by the training scripts (for post-hoc analysis only)."""
+    if name == "lgbm_weighted":
+        path = require_file(config.MODELS_DIR / "lightgbm.txt", "Run train_models.py first.")
+        return lgb.Booster(model_file=str(path))
+    filename = "logreg.joblib" if name == "logreg_balanced" else f"{name}.joblib"
+    return joblib.load(require_file(config.MODELS_DIR / filename, "Run the training scripts first."))
 
 
 def search(family: str, fit: Callable, grid: list[dict], scales: tuple[float, ...],
@@ -153,9 +162,10 @@ def main() -> pd.DataFrame:
     baseline_path = require_file(config.METRICS_DIR / "baseline_results.csv",
                                  "Run first: python task-03-ransomware-detection\\src\\train_baseline.py")
     with timed("Loading splits"):
-        x_train, y_train = xy(load_split(config.TRAIN_PATH))
-        x_val, y_val = xy(load_split(config.VAL_PATH))
-        x_test, y_test = xy(load_split(config.TEST_PATH))
+        parts = load_disjoint_splits(
+            {"train": config.TRAIN_PATH, "val": config.VAL_PATH, "test": config.TEST_PATH})
+        (x_train, y_train), (x_val, y_val), (x_test, y_test) = (xy(part) for part in parts.values())
+        del parts
     data = (x_train, y_train, x_val, y_val)
 
     families = {

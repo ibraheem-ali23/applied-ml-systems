@@ -1,6 +1,7 @@
 """Reference baselines: a no-skill Dummy classifier and a class-weighted Logistic Regression.
 
 Protocol
+  * The three splits are checked to be address-disjoint before anything is fitted.
   * Fit on the train split only. The StandardScaler lives inside the pipeline, so its mean /
     variance come from train only.
   * Logistic Regression uses ``class_weight="balanced"``; its regularisation strength C is
@@ -35,7 +36,8 @@ from sklearn.preprocessing import StandardScaler
 
 import config
 from metrics import evaluate_model
-from utils import configure_logging, load_json, load_split, save_csv, save_json, save_scores, timed
+from utils import (configure_logging, load_disjoint_splits, load_json, save_csv, save_json,
+                   save_scores, timed)
 
 logger = logging.getLogger(__name__)
 
@@ -65,9 +67,10 @@ def reset_scores() -> None:
 def main() -> pd.DataFrame:
     configure_logging()
     with timed("Loading splits"):
-        x_train, y_train = xy(load_split(config.TRAIN_PATH))
-        x_val, y_val = xy(load_split(config.VAL_PATH))
-        x_test, y_test = xy(load_split(config.TEST_PATH))
+        parts = load_disjoint_splits(
+            {"train": config.TRAIN_PATH, "val": config.VAL_PATH, "test": config.TEST_PATH})
+        (x_train, y_train), (x_val, y_val), (x_test, y_test) = (xy(part) for part in parts.values())
+        del parts
     logger.info("Train %s | val %s | test %s", x_train.shape, x_val.shape, x_test.shape)
     reset_scores()
 
